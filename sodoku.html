@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mở khóa icon con heo</title>
+
+<style>
+  :root{
+    --bg1:#080a16;
+    --bg2:#050610;
+
+    --glass: rgba(255,255,255,.10);
+    --border: rgba(255,255,255,.16);
+
+    --text: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.70);
+
+    --accent:#6ee7ff;
+    --accent2:#a78bfa;
+    --pink:#ff4aa2;
+    --good:#29e48a;
+    --bad:#ff3b5c;
+
+    --cellLine: rgba(255,255,255,.15);
+    --cellLineBold: rgba(255,255,255,.38);
+
+    --cellBg: rgba(255,255,255,.06);
+    --cellBg2: rgba(255,255,255,.08);
+
+    --hl: rgba(110,231,255,.13);
+    --hl2: rgba(167,139,250,.12);
+    --same: rgba(255,74,162,.10);
+    --focusRing: rgba(110,231,255,.55);
+
+    --fixed: rgba(255,255,255,.92);
+    --user: rgba(110,231,255,.95);
+    --notes: rgba(255,255,255,.70);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; background:#000}
+  body{overflow:auto; color:var(--text)}
+
+  .bg{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(1100px 760px at 22% 18%, rgba(255,70,140,.18), transparent 55%),
+      radial-gradient(1000px 720px at 78% 14%, rgba(90,200,255,.18), transparent 55%),
+      radial-gradient(1000px 720px at 50% 92%, rgba(167,139,250,.16), transparent 55%),
+      linear-gradient(180deg, var(--bg1), var(--bg2) 70%);
+  }
+
+  .wrap{
+    position:relative;
+    min-height:100%;
+    display:grid;
+    place-items:center;
+    padding:18px;
+  }
+
+  .card{
+    width:min(1080px, 96vw);
+    border-radius:28px;
+    padding:18px;
+    background: linear-gradient(135deg, var(--glass), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 30px 90px rgba(0,0,0,.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .card:before{
+    content:"";
+    position:absolute; inset:-2px;
+    background:
+      radial-gradient(560px 320px at 20% 8%, rgba(255,74,162,.30), transparent 60%),
+      radial-gradient(520px 300px at 85% 22%, rgba(110,231,255,.26), transparent 60%),
+      radial-gradient(520px 300px at 50% 115%, rgba(167,139,250,.22), transparent 70%);
+    opacity:.9;
+    pointer-events:none;
+  }
+
+  .topbar{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    padding:6px 6px 2px 6px;
+  }
+
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+  }
+
+  .logo{
+    width:44px; height:44px;
+    border-radius:16px;
+    display:grid; place-items:center;
+    background: linear-gradient(135deg, rgba(110,231,255,.22), rgba(255,74,162,.18));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow: 0 18px 60px rgba(0,0,0,.35);
+    font-size:22px;
+  }
+
+  .title{
+    margin:0;
+    font-weight:1100;
+    letter-spacing:.2px;
+    font-size:18px;
+    line-height:1.1;
+  }
+  .sub{
+    margin:6px 0 0 0;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.35;
+  }
+
+  .stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .pill{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:999px;
+    background: rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.16);
+    font-size:12px;
+    font-weight:1000;
+    color: rgba(255,255,255,.90);
+    box-shadow: 0 16px 50px rgba(0,0,0,.22);
+  }
+  .pill strong{font-weight:1100}
+  .pill.bad{ border-color: rgba(255,59,92,.25); background: rgba(255,59,92,.10); }
+
+  /* Dòng báo lỗi đỏ */
+  .errorLine{
+    margin:10px 6px 0 6px;
+    padding:10px 12px;
+    border-radius:16px;
+    border:1px solid rgba(255,59,92,.35);
+    background: rgba(255,59,92,.12);
+    color: rgba(255,200,210,.95);
+    font-weight:1100;
+    font-size:12px;
+    display:none;
+  }
+  .errorLine.show{display:block}
+
+  .layout{
+    position:relative;
+    display:grid;
+    grid-template-columns: 1fr 380px;
+    gap:16px;
+    margin-top:12px;
+    align-items:start;
+  }
+  @media (max-width: 960px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  /* ===== Board ===== */
+  .boardWrap{
+    display:flex;
+    justify-content:center;
+    padding:8px;
+  }
+
+  .boardShell{
+    width:min(560px, 92vw);
+    border-radius:26px;
+    padding:14px;
+    background: rgba(0,0,0,.22);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 26px 80px rgba(0,0,0,.40);
+  }
+
+  .board{
+    width:100%;
+    aspect-ratio:1/1;
+    display:grid;
+    grid-template-columns:repeat(9,1fr);
+    border:2px solid var(--cellLineBold);
+    border-radius:18px;
+    overflow:hidden;
+    background: rgba(255,255,255,.03);
+    user-select:none;
+  }
+
+  .cell{
+    position:relative;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    border-right:1px solid var(--cellLine);
+    border-bottom:1px solid var(--cellLine);
+    background: var(--cellBg);
+    font-size:20px;
+    font-weight:1100;
+    color: var(--user);
+    transition: background .10s ease, transform .08s ease;
+  }
+  .cell:hover{ background: var(--cellBg2); transform: translateY(-1px); }
+  .cell.fixed{
+    cursor:default;
+    color: var(--fixed);
+  }
+  .cell.fixed:hover{ transform:none; }
+
+  .cell:nth-child(9n){ border-right:none; }
+  .cell:nth-last-child(-n+9){ border-bottom:none; }
+
+  /* đường kẻ đậm chia 3x3 */
+  .cell[data-c="2"], .cell[data-c="5"]{ border-right:2px solid var(--cellLineBold); }
+  .cell[data-r="2"], .cell[data-r="5"]{ border-bottom:2px solid var(--cellLineBold); }
+
+  /* highlight */
+  .cell.rowcol{ background: var(--hl); }
+  .cell.box{ background: var(--hl2); }
+  .cell.same{ background: var(--same); }
+  .cell.selected{
+    outline: 3px solid var(--focusRing);
+    outline-offset: -3px;
+    background: rgba(110,231,255,.18);
+    z-index:2;
+  }
+
+  /* ô sai - giữ màu đỏ cho tới khi sửa đúng */
+  .cell.bad{
+    background: rgba(255,59,92,.20);
+    box-shadow: inset 0 0 0 2px rgba(255,59,92,.35);
+  }
+
+  /* Notes */
+  .notes{
+    position:absolute;
+    inset:7px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    font-size:10px;
+    font-weight:900;
+    color: var(--notes);
+    pointer-events:none;
+    opacity:.9;
+  }
+  .notes span{display:grid; place-items:center;}
+  .cell.hasValue .notes{display:none;}
+
+  /* ===== Side panel ===== */
+  .side{
+    border-radius:26px;
+    padding:14px;
+    background: rgba(0,0,0,.22);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 22px 70px rgba(0,0,0,.35);
+  }
+
+  .sectionTitle{
+    margin:0;
+    font-size:13px;
+    font-weight:1100;
+    color: rgba(255,255,255,.92);
+  }
+  .help{
+    margin:8px 0 0 0;
+    color: var(--muted);
+    font-size:12px;
+    line-height:1.45;
+  }
+
+  .toolRow{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:10px;
+    margin-top:12px;
+  }
+
+  .toolBig{
+    height:46px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.08);
+    color: rgba(255,255,255,.92);
+    font-weight:1100;
+    font-size:12px;
+    cursor:pointer;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .toolBig:hover{ transform: translateY(-1px); background: rgba(255,255,255,.11); }
+  .toolBig.active{
+    background: rgba(110,231,255,.16);
+    border-color: rgba(110,231,255,.35);
+  }
+  .toolBig.danger{
+    background: rgba(255,59,92,.12);
+    border-color: rgba(255,59,92,.22);
+  }
+  .toolBig.good{
+    background: rgba(41,228,138,.12);
+    border-color: rgba(41,228,138,.25);
+  }
+
+  /* “Số còn lại” */
+  .remainBox{
+    margin-top:12px;
+    padding:12px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.16);
+  }
+  .remainTitle{
+    margin:0;
+    font-size:12px;
+    font-weight:1100;
+    color: rgba(255,255,255,.90);
+  }
+  .remainRow{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:8px;
+  }
+  .remainPill{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 10px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    font-weight:1100;
+    font-size:12px;
+    color: rgba(255,255,255,.92);
+  }
+  .remainPill b{
+    display:inline-grid;
+    place-items:center;
+    width:26px;height:26px;
+    border-radius:10px;
+    background: rgba(110,231,255,.12);
+    border:1px solid rgba(110,231,255,.20);
+  }
+  .remainPill .n{
+    color: rgba(255,255,255,.82);
+    font-weight:1000;
+  }
+
+  .keypad{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:10px;
+    margin-top:12px;
+  }
+  .numBtn{
+    height:56px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.16);
+    background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+    color: rgba(255,255,255,.95);
+    font-size:18px;
+    font-weight:1200;
+    cursor:pointer;
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .numBtn:hover{
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(110,231,255,.14), rgba(167,139,250,.10));
+    border-color: rgba(110,231,255,.25);
+  }
+  .numBtn:active{ transform: translateY(0px); }
+
+  /* ===== Modal ===== */
+  .modal{
+    position:fixed; inset:0;
+    display:none;
+    place-items:center;
+    background: rgba(0,0,0,.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index:60;
+  }
+  .modal.show{display:grid}
+  .modalCard{
+    width:min(560px, 92vw);
+    border-radius:26px;
+    padding:18px;
+    background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 30px 90px rgba(0,0,0,.55);
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+  }
+  .modalInner{position:relative}
+  .big{margin:0; font-size:22px; font-weight:1200; color: rgba(255,255,255,.95);}
+  .small{margin:10px 0 0 0; font-size:12px; line-height:1.45; color: rgba(255,255,255,.78);}
+
+  .modalBtns{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .cta{
+    padding:10px 14px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.18);
+    background: rgba(41,228,138,.18);
+    color: rgba(255,255,255,.95);
+    font-weight:1200;
+    cursor:pointer;
+  }
+  .ghost{
+    padding:10px 14px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.08);
+    color: rgba(255,255,255,.92);
+    font-weight:1200;
+    cursor:pointer;
+  }
+  .dangerBtn{
+    padding:10px 14px;
+    border-radius:16px;
+    border:1px solid rgba(255,59,92,.26);
+    background: rgba(255,59,92,.16);
+    color: rgba(255,255,255,.95);
+    font-weight:1200;
+    cursor:pointer;
+  }
+</style>
+</head>
+
+<body>
+  <div class="bg"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">🧩</div>
+          <div>
+            <h1 class="title">Mở khoá icon con heo</h1>
+            <p class="sub">
+              Hoàn thành bảng Sudoku để mở khóa <b>icon con heo</b>.
+              (Phím tắt: <b>N</b> bật Ghi chú, <b>Delete</b> để xóa)
+            </p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="pill" id="timer">⏱ <strong>00:00</strong></div>
+          <div class="pill bad" id="mistakes">❌ <strong>0</strong>/3 lỗi</div>
+          <div class="pill" id="status">✨ <strong>Đang chơi</strong></div>
+        </div>
+      </div>
+
+      <div class="errorLine" id="errorLine">Bạn vừa nhập sai! Hãy kiểm tra lại.</div>
+
+      <div class="layout">
+        <div class="boardWrap">
+          <div class="boardShell">
+            <div class="board" id="board" aria-label="Sudoku"></div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <h3 class="sectionTitle">Điều khiển</h3>
+          <p class="help">
+            Chọn ô → bấm số để điền. Bật <b>Ghi chú</b> để hiện số nhỏ trong ô.
+          </p>
+
+          <div class="toolRow">
+            <button class="toolBig" id="noteToggle">📝 Ghi chú</button>
+            <button class="toolBig danger" id="eraseBtn">🧽 Xóa</button>
+            <button class="toolBig" id="hintBtn">💡 Gợi ý (3)</button>
+            <button class="toolBig good" id="newBtn">🔄 Ván mới</button>
+          </div>
+
+          <div class="remainBox">
+            <p class="remainTitle">📌 Số còn lại</p>
+            <div class="remainRow" id="remainRow"></div>
+          </div>
+
+          <div class="keypad" id="pad" aria-label="Bàn phím số">
+            <button class="numBtn" data-num="1">1</button>
+            <button class="numBtn" data-num="2">2</button>
+            <button class="numBtn" data-num="3">3</button>
+            <button class="numBtn" data-num="4">4</button>
+            <button class="numBtn" data-num="5">5</button>
+            <button class="numBtn" data-num="6">6</button>
+            <button class="numBtn" data-num="7">7</button>
+            <button class="numBtn" data-num="8">8</button>
+            <button class="numBtn" data-num="9">9</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- THẮNG -->
+  <div class="modal" id="winModal" role="dialog" aria-modal="true">
+    <div class="modalCard">
+      <div class="modalInner">
+        <h2 class="big">Bạn đã chiến thắng! 🎉</h2>
+        <p class="small">
+          Icon <b>img/3.png</b> đã được mở khóa.<br>
+          Quay lại tab chính để chọn icon đó ngay nhé.
+        </p>
+        <div class="modalBtns">
+          <button class="cta" id="backBtn">⬅️ Quay lại tab chính</button>
+          <button class="ghost" id="stayBtn">🧩 Chơi tiếp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THUA (QUÁ 3 LỖI) -->
+  <div class="modal" id="loseModal" role="dialog" aria-modal="true">
+    <div class="modalCard">
+      <div class="modalInner">
+        <h2 class="big">Bạn đã hết lượt! 😵</h2>
+        <p class="small">
+          Bạn đã mắc <b>3 lỗi</b>. Theo luật, bạn phải <b>chơi lại từ đầu</b>.
+        </p>
+        <div class="modalBtns">
+          <button class="dangerBtn" id="retryBtn">🔁 Chơi lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const MAX_LOI = 3;
+
+  // 0 = trống
+  const PUZZLES = [
+    {
+      // Dễ
+      puzzle: [
+        [0,0,0, 2,6,0, 7,0,1],
+        [6,8,0, 0,7,0, 0,9,0],
+        [1,9,0, 0,0,4, 5,0,0],
+        [8,2,0, 1,0,0, 0,4,0],
+        [0,0,4, 6,0,2, 9,0,0],
+        [0,5,0, 0,0,3, 0,2,8],
+        [0,0,9, 3,0,0, 0,7,4],
+        [0,4,0, 0,5,0, 0,3,6],
+        [7,0,3, 0,1,8, 0,0,0]
+      ],
+      solution: [
+        [4,3,5, 2,6,9, 7,8,1],
+        [6,8,2, 5,7,1, 4,9,3],
+        [1,9,7, 8,3,4, 5,6,2],
+        [8,2,6, 1,9,5, 3,4,7],
+        [3,7,4, 6,8,2, 9,1,5],
+        [9,5,1, 7,4,3, 6,2,8],
+        [5,1,9, 3,2,6, 8,7,4],
+        [2,4,8, 9,5,7, 1,3,6],
+        [7,6,3, 4,1,8, 2,5,9]
+      ],
+    },
+    {
+      // Vừa
+      puzzle: [
+        [0,2,0, 6,0,8, 0,0,0],
+        [5,8,0, 0,0,9, 7,0,0],
+        [0,0,0, 0,4,0, 0,0,0],
+        [3,7,0, 0,0,0, 5,0,0],
+        [6,0,0, 0,0,0, 0,0,4],
+        [0,0,8, 0,0,0, 0,1,3],
+        [0,0,0, 0,2,0, 0,0,0],
+        [0,0,9, 8,0,0, 0,3,6],
+        [0,0,0, 3,0,6, 0,9,0]
+      ],
+      solution: [
+        [1,2,3, 6,7,8, 9,4,5],
+        [5,8,4, 2,3,9, 7,6,1],
+        [9,6,7, 1,4,5, 3,2,8],
+        [3,7,2, 4,6,1, 5,8,9],
+        [6,9,1, 5,8,3, 2,7,4],
+        [4,5,8, 7,9,2, 6,1,3],
+        [8,3,6, 9,2,4, 1,5,7],
+        [2,1,9, 8,5,7, 4,3,6],
+        [7,4,5, 3,1,6, 8,9,2]
+      ],
+    }
+  ];
+
+  const boardEl = document.getElementById("board");
+  const timerEl = document.getElementById("timer");
+  const mistakesEl = document.getElementById("mistakes");
+  const statusEl = document.getElementById("status");
+  const errorLine = document.getElementById("errorLine");
+  const remainRow = document.getElementById("remainRow");
+
+  const padEl = document.getElementById("pad");
+  const noteToggle = document.getElementById("noteToggle");
+  const eraseBtn = document.getElementById("eraseBtn");
+  const hintBtn = document.getElementById("hintBtn");
+  const newBtn = document.getElementById("newBtn");
+
+  const winModal = document.getElementById("winModal");
+  const backBtn = document.getElementById("backBtn");
+  const stayBtn = document.getElementById("stayBtn");
+
+  const loseModal = document.getElementById("loseModal");
+  const retryBtn = document.getElementById("retryBtn");
+
+  let cur = null;
+  let notesMode = false;
+  let mistakes = 0;
+  let hintsLeft = 3;
+
+  let puzzle = null;
+  let solution = null;
+  let fixed = null;
+  let grid = null;
+  let notes = null;
+
+  // đánh dấu ô đang sai để:
+  // - giữ màu đỏ
+  // - tránh cộng lỗi lặp lại nhiều lần trên cùng ô
+  let wrong = null; // boolean[9][9]
+
+  // ===== Timer =====
+  let t0 = Date.now();
+  let timerInt = null;
+
+  function fmtTime(ms){
+    const s = Math.floor(ms/1000);
+    const m = Math.floor(s/60);
+    const r = s%60;
+    return `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`;
+  }
+  function startTimer(){
+    if(timerInt) clearInterval(timerInt);
+    t0 = Date.now();
+    timerEl.innerHTML = `⏱ <strong>00:00</strong>`;
+    timerInt = setInterval(()=>{
+      timerEl.innerHTML = `⏱ <strong>${fmtTime(Date.now()-t0)}</strong>`;
+    }, 350);
+  }
+
+  function deepCopy2D(a){ return a.map(row => row.slice()); }
+
+  function pickPuzzle(){
+    const p = PUZZLES[Math.floor(Math.random()*PUZZLES.length)];
+    puzzle = deepCopy2D(p.puzzle);
+    solution = deepCopy2D(p.solution);
+    fixed = puzzle.map(row => row.map(v => v!==0));
+    grid = deepCopy2D(puzzle);
+    notes = Array.from({length:9}, ()=> Array.from({length:9}, ()=> new Set()));
+    wrong = Array.from({length:9}, ()=> Array.from({length:9}, ()=> false));
+  }
+
+  function buildBoard(){
+    boardEl.innerHTML = "";
+    for(let r=0;r<9;r++){
+      for(let c=0;c<9;c++){
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+
+        if(fixed[r][c]) cell.classList.add("fixed");
+        cell.addEventListener("click", ()=> selectCell(r,c));
+
+        const notesEl = document.createElement("div");
+        notesEl.className = "notes";
+        for(let k=1;k<=9;k++){
+          const sp = document.createElement("span");
+          sp.dataset.k = String(k);
+          sp.textContent = "";
+          notesEl.appendChild(sp);
+        }
+        cell.appendChild(notesEl);
+
+        boardEl.appendChild(cell);
+      }
+    }
+    render();
+  }
+
+  function getCellEl(r,c){
+    return boardEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+  }
+
+  function setError(msg){
+    errorLine.textContent = msg;
+    errorLine.classList.add("show");
+  }
+  function clearError(){
+    errorLine.classList.remove("show");
+  }
+
+  function updateMistakesUI(){
+    mistakesEl.innerHTML = `❌ <strong>${mistakes}</strong>/${MAX_LOI} lỗi`;
+  }
+
+  // ===== “Số còn lại” =====
+  function updateRemainingUI(){
+    const count = Array(10).fill(0);
+    for(let r=0;r<9;r++){
+      for(let c=0;c<9;c++){
+        const v = grid[r][c];
+        if(v>=1 && v<=9) count[v]++;
+      }
+    }
+    remainRow.innerHTML = "";
+    for(let n=1;n<=9;n++){
+      const remain = Math.max(0, 9 - count[n]);
+      const el = document.createElement("div");
+      el.className = "remainPill";
+      el.innerHTML = `<b>${n}</b> <span class="n">còn ${remain}</span>`;
+      remainRow.appendChild(el);
+    }
+  }
+
+  function clearHighlights(){
+    boardEl.querySelectorAll(".cell").forEach(el=>{
+      el.classList.remove("selected","same","rowcol","box");
+    });
+  }
+
+  function selectCell(r,c){
+    cur = {r,c};
+    clearHighlights();
+
+    getCellEl(r,c).classList.add("selected");
+
+    // row/col
+    boardEl.querySelectorAll(".cell").forEach(el=>{
+      const rr = +el.dataset.r;
+      const cc = +el.dataset.c;
+      if(rr===r || cc===c) el.classList.add("rowcol");
+    });
+
+    // box
+    const br = Math.floor(r/3)*3;
+    const bc = Math.floor(c/3)*3;
+    for(let rr=br; rr<br+3; rr++){
+      for(let cc=bc; cc<bc+3; cc++){
+        getCellEl(rr,cc).classList.add("box");
+      }
+    }
+
+    // same number
+    const v = grid[r][c];
+    if(v){
+      boardEl.querySelectorAll(".cell").forEach(el=>{
+        const rr = +el.dataset.r;
+        const cc = +el.dataset.c;
+        if(grid[rr][cc]===v) el.classList.add("same");
+      });
+    }
+  }
+
+  function setNotesMode(on){
+    notesMode = on;
+    noteToggle.classList.toggle("active", on);
+  }
+
+  noteToggle.addEventListener("click", ()=> setNotesMode(!notesMode));
+  eraseBtn.addEventListener("click", ()=> placeNumber(0));
+
+  function renderCell(r,c){
+    const el = getCellEl(r,c);
+    const v = grid[r][c];
+
+    el.classList.toggle("hasValue", !!v);
+    el.classList.toggle("bad", wrong[r][c] === true);
+
+    // text node
+    let text = el.firstChild && el.firstChild.nodeType===Node.TEXT_NODE ? el.firstChild : null;
+    if(!text){
+      text = document.createTextNode("");
+      el.insertBefore(text, el.firstChild);
+    }
+    text.nodeValue = v ? String(v) : "";
+
+    // notes
+    const notesEl = el.querySelector(".notes");
+    if(!v){
+      for(let k=1;k<=9;k++){
+        const sp = notesEl.querySelector(`span[data-k="${k}"]`);
+        sp.textContent = notes[r][c].has(k) ? String(k) : "";
+      }
+    }
+  }
+
+  function render(){
+    for(let r=0;r<9;r++){
+      for(let c=0;c<9;c++){
+        renderCell(r,c);
+      }
+    }
+    updateRemainingUI();
+    if(cur) selectCell(cur.r, cur.c);
+  }
+
+  function isSolved(){
+    for(let r=0;r<9;r++){
+      for(let c=0;c<9;c++){
+        if(grid[r][c] !== solution[r][c]) return false;
+      }
+    }
+    return true;
+  }
+
+  function placeNumber(n){
+    if(!cur) return;
+    const {r,c} = cur;
+    if(fixed[r][c]) return;
+
+    // Notes mode
+    if(notesMode){
+      if(n===0) return;
+      if(notes[r][c].has(n)) notes[r][c].delete(n);
+      else notes[r][c].add(n);
+      renderCell(r,c);
+      selectCell(r,c);
+      return;
+    }
+
+    // clear
+    if(n===0){
+      grid[r][c] = 0;
+      notes[r][c].clear();
+      wrong[r][c] = false;
+      renderCell(r,c);
+      clearError();
+      updateRemainingUI();
+      selectCell(r,c);
+      return;
+    }
+
+    // place
+    grid[r][c] = n;
+    notes[r][c].clear();
+
+    const wasWrong = wrong[r][c] === true;
+    const nowWrong = (n !== solution[r][c]);
+
+    wrong[r][c] = nowWrong;
+
+    // cộng lỗi chỉ khi ô trước đó chưa sai mà giờ bị sai
+    if(nowWrong && !wasWrong){
+      mistakes++;
+      updateMistakesUI();
+      setError(`Bạn nhập sai rồi! Bạn còn ${Math.max(0, MAX_LOI - mistakes)} lượt lỗi.`);
+    } else if(!nowWrong){
+      // sửa đúng -> bỏ lỗi trên ô
+      wrong[r][c] = false;
+      clearError();
+    }
+
+    renderCell(r,c);
+    updateRemainingUI();
+    selectCell(r,c);
+
+    // hết lượt lỗi
+    if(mistakes >= MAX_LOI){
+      endGameByMistakes();
+      return;
+    }
+
+    if(isSolved()){
+      win();
+    }
+  }
+
+  function giveHint(){
+    if(hintsLeft<=0) return;
+
+    const candidates = [];
+    for(let r=0;r<9;r++){
+      for(let c=0;c<9;c++){
+        if(fixed[r][c]) continue;
+        if(grid[r][c] !== solution[r][c]) candidates.push({r,c});
+      }
+    }
+    if(candidates.length===0) return;
+
+    const pick = candidates[Math.floor(Math.random()*candidates.length)];
+    grid[pick.r][pick.c] = solution[pick.r][pick.c];
+    notes[pick.r][pick.c].clear();
+    wrong[pick.r][pick.c] = false;
+
+    hintsLeft--;
+    hintBtn.textContent = `💡 Gợi ý (${hintsLeft})`;
+
+    renderCell(pick.r, pick.c);
+    updateRemainingUI();
+    clearError();
+    selectCell(pick.r, pick.c);
+
+    if(isSolved()) win();
+  }
+
+  hintBtn.addEventListener("click", giveHint);
+  newBtn.addEventListener("click", ()=> initGame(true));
+
+  padEl.addEventListener("click", (e)=>{
+    const btn = e.target.closest("button");
+    if(!btn) return;
+    if(btn.dataset.num) placeNumber(+btn.dataset.num);
+  });
+
+  window.addEventListener("keydown", (e)=>{
+    if(winModal.classList.contains("show") || loseModal.classList.contains("show")) return;
+
+    const k = e.key;
+    if(k>="1" && k<="9"){ placeNumber(+k); }
+    if(k==="Backspace" || k==="Delete"){ placeNumber(0); }
+    if(k==="n" || k==="N"){ setNotesMode(!notesMode); }
+
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(k)){
+      if(!cur) return;
+      e.preventDefault();
+      let {r,c} = cur;
+      if(k==="ArrowUp") r = (r+8)%9;
+      if(k==="ArrowDown") r = (r+1)%9;
+      if(k==="ArrowLeft") c = (c+8)%9;
+      if(k==="ArrowRight") c = (c+1)%9;
+      selectCell(r,c);
+    }
+  });
+
+  function initGame(isNew=false){
+    pickPuzzle();
+    buildBoard();
+
+    notesMode = false;
+    noteToggle.classList.remove("active");
+
+    mistakes = 0;
+    updateMistakesUI();
+
+    hintsLeft = 3;
+    hintBtn.textContent = `💡 Gợi ý (3)`;
+
+    statusEl.innerHTML = isNew ? `✨ <strong>Ván mới</strong>` : `✨ <strong>Đang chơi</strong>`;
+    cur = null;
+
+    clearError();
+    updateRemainingUI();
+    startTimer();
+
+    setTimeout(()=> statusEl.innerHTML = `✨ <strong>Đang chơi</strong>`, 900);
+  }
+
+  function endGameByMistakes(){
+    statusEl.innerHTML = `❌ <strong>Thua cuộc</strong>`;
+    setError("Bạn đã đủ 3 lỗi. Bạn bắt buộc phải chơi lại!");
+    loseModal.classList.add("show");
+  }
+
+  retryBtn.addEventListener("click", ()=>{
+    loseModal.classList.remove("show");
+    initGame(true);
+  });
+
+  // ===== WIN: CÁCH 2 - KHÔNG LƯU, CHỈ postMessage =====
+  function notifyUnlockToIndex(){
+    try{
+      if(window.opener){
+        window.opener.postMessage({type:"SUDOKU_UNLOCKED_ICON3"}, "*");
+      }
+    }catch(e){}
+  }
+
+  function win(){
+    statusEl.innerHTML = `🏆 <strong>Chiến thắng</strong>`;
+    notifyUnlockToIndex();
+    winModal.classList.add("show");
+  }
+
+  backBtn.addEventListener("click", ()=>{
+    try{ if(window.opener) window.opener.focus(); }catch(e){}
+    // window.close(); // nếu muốn thắng xong tự đóng tab
+  });
+
+  stayBtn.addEventListener("click", ()=>{
+    winModal.classList.remove("show");
+    initGame(true);
+  });
+
+  // start
+  initGame(false);
+</script>
+</body>
+</html>

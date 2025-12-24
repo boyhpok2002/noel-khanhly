@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gate → Countdown → Intro → Noel</title>
+
+<style>
+  :root{
+    --bg:#05060a;
+    --text: rgba(255,255,255,.92);
+    --muted: rgba(255,255,255,.68);
+    --glass: rgba(255,255,255,.10);
+    --border: rgba(255,255,255,.14);
+    --danger:#ff3b5c;
+    --accent:#6ee7ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+  button{font-family:inherit}
+
+  .bg{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(1000px 700px at 25% 20%, rgba(255,70,140,.14), transparent 55%),
+      radial-gradient(1000px 700px at 75% 15%, rgba(90,200,255,.13), transparent 55%),
+      radial-gradient(1000px 700px at 50% 90%, rgba(200,120,255,.10), transparent 55%),
+      linear-gradient(180deg, #070913, #04040a 70%);
+  }
+
+  /* ================= GATE ================= */
+  .gate{
+    position:fixed; inset:0;
+    display:grid; place-items:center;
+    padding:20px;
+    z-index:10;
+  }
+  .card{
+    width:min(560px, 92vw);
+    border-radius:28px;
+    padding:22px;
+    background: linear-gradient(135deg, var(--glass), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 30px 90px rgba(0,0,0,.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    position:relative;
+    overflow:hidden;
+  }
+  .card:before{
+    content:"";
+    position:absolute; inset:-2px;
+    background:
+      radial-gradient(460px 260px at 20% 10%, rgba(180,120,255,.30), transparent 60%),
+      radial-gradient(420px 240px at 85% 25%, rgba(120,220,255,.22), transparent 60%),
+      radial-gradient(520px 280px at 50% 110%, rgba(255,255,255,.08), transparent 70%);
+    opacity:.9;
+    pointer-events:none;
+  }
+  .content{position:relative; display:flex; flex-direction:column; gap:14px; align-items:center}
+  .title{margin:0;color:var(--text);font-size:22px;font-weight:900;text-align:center}
+  .subtitle{margin:0;color:var(--muted);font-size:13px;text-align:center;line-height:1.4}
+
+  .choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn{
+    min-width:160px;
+    padding:12px 14px;
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.07);
+    color:var(--text);
+    font-weight:900;
+    cursor:pointer;
+    transition: transform .16s ease, background .16s ease;
+  }
+  .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.10)}
+  .btn.primary{
+    background: rgba(110,231,255,.12);
+    border-color: rgba(110,231,255,.22);
+  }
+  .error{
+    display:none;
+    color: var(--danger);
+    font-weight:900;
+    text-align:center;
+  }
+  .error.show{display:block}
+  .shake{animation: shake .36s ease}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-8px)}
+    40%{transform:translateX(8px)}
+    60%{transform:translateX(-6px)}
+    80%{transform:translateX(6px)}
+  }
+
+  .codePanel{display:none; width:100%}
+  .codeRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .codeInput{
+    width:46px;height:54px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(0,0,0,.22);
+    color: var(--text);
+    font-size:20px;
+    font-weight:900;
+    text-align:center;
+    outline:none;
+    transition:border-color .16s ease, transform .16s ease, background .16s ease;
+  }
+  .codeInput:focus{
+    border-color: rgba(110,231,255,.55);
+    background: rgba(0,0,0,.28);
+    transform: translateY(-1px);
+  }
+  .hint{margin:0;color:rgba(255,255,255,.62);font-size:12px;text-align:center}
+
+  /* ================= INTRO ================= */
+  .intro{
+    position:fixed; inset:0;
+    z-index:6;
+    pointer-events:none;
+  }
+  .intro video{
+    position:absolute;
+    top:50%; left:50%;
+    height:100vh; width:auto;
+    transform:translate(-50%,-50%);
+    object-fit:contain;
+    opacity:0;
+    transition:opacity .9s ease;
+    filter:saturate(1.05) contrast(1.04);
+    pointer-events:none;
+  }
+  .intro.video-on video{opacity:1}
+
+  .skipBtn{
+    position:fixed;
+    top:16px; right:16px;
+    padding:8px 12px;
+    font-size:12px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:rgba(0,0,0,.35);
+    color:rgba(255,255,255,.85);
+    cursor:pointer;
+    backdrop-filter:blur(10px);
+    transition:opacity .25s ease, transform .18s ease;
+    z-index:7;
+    display:none;
+  }
+  .skipBtn:hover{transform:scale(1.05)}
+
+  .countOverlay{
+    position:fixed; inset:0;
+    display:grid; place-items:center;
+    background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.78));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index:7;
+    display:none;
+  }
+  .digit{
+    font-weight: 900;
+    font-size: clamp(72px, 12vw, 140px);
+    color: rgba(255,255,255,.92);
+    text-shadow: 0 18px 60px rgba(0,0,0,.60);
+    animation: pop .7s cubic-bezier(.2,1.2,.2,1);
+  }
+  @keyframes pop{
+    0%{transform:scale(.72); opacity:.2; filter: blur(1px)}
+    60%{transform:scale(1.10); opacity:1; filter: blur(0)}
+    100%{transform:scale(1); opacity:1}
+  }
+
+  /* ================= NOEL SELECT ================= */
+  .select{
+    position:fixed; inset:0;
+    display:none;
+    z-index:2;
+    background: #000; /* fallback */
+    overflow:hidden;
+  }
+
+  /* Layer 1: bg1.png */
+  .select .bgLayer1{
+    position:absolute; inset:0;
+    background: url("img/bg1.png") center/cover no-repeat;
+    z-index:0;
+  }
+
+  /* Night tint + darken (làm giống ban đêm) */
+  .select .nightTint{
+    position:absolute; inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 30% 18%, rgba(80,140,255,.10), transparent 60%),
+      radial-gradient(900px 520px at 70% 22%, rgba(160,120,255,.10), transparent 60%),
+      linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.60) 80%);
+    mix-blend-mode: multiply;
+  }
+
+  /* Stars + Moon */
+  .select .skyFX{
+    position:absolute; inset:0;
+    z-index:2;
+    pointer-events:none;
+    background:
+      /* Moon */
+      radial-gradient(140px 140px at 86% 16%,
+        rgba(255,255,255,.95) 0%,
+        rgba(255,255,255,.58) 28%,
+        rgba(255,255,255,.18) 48%,
+        rgba(255,255,255,0) 70%),
+
+      /* Moon halo */
+      radial-gradient(520px 320px at 86% 16%,
+        rgba(110,231,255,.16) 0%,
+        rgba(110,231,255,.08) 42%,
+        rgba(110,231,255,0) 72%),
+
+      /* Stars */
+      radial-gradient(2px 2px at 12% 14%, rgba(255,255,255,.78) 50%, transparent 60%),
+      radial-gradient(2px 2px at 22% 22%, rgba(255,255,255,.58) 50%, transparent 60%),
+      radial-gradient(1px 1px at 32% 10%, rgba(255,255,255,.64) 50%, transparent 60%),
+      radial-gradient(2px 2px at 42% 18%, rgba(255,255,255,.56) 50%, transparent 60%),
+      radial-gradient(1px 1px at 52% 12%, rgba(255,255,255,.64) 50%, transparent 60%),
+      radial-gradient(2px 2px at 62% 22%, rgba(255,255,255,.52) 50%, transparent 60%),
+      radial-gradient(1px 1px at 72% 10%, rgba(255,255,255,.60) 50%, transparent 60%),
+      radial-gradient(2px 2px at 78% 26%, rgba(255,255,255,.52) 50%, transparent 60%),
+      radial-gradient(1px 1px at 18% 32%, rgba(255,255,255,.46) 50%, transparent 60%),
+      radial-gradient(2px 2px at 36% 34%, rgba(255,255,255,.44) 50%, transparent 60%),
+      radial-gradient(1px 1px at 58% 36%, rgba(255,255,255,.42) 50%, transparent 60%),
+      radial-gradient(2px 2px at 70% 34%, rgba(255,255,255,.44) 50%, transparent 60%);
+    /* chỉ hiện mạnh ở nửa trên */
+    mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 86%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 58%, rgba(0,0,0,0) 86%);
+  }
+
+  /* Layer 2: bg2.png (rộng bằng web, mép dưới trùng mép dưới) */
+  .select .bgLayer2{
+    position:absolute; inset:0;
+    z-index:3;
+    pointer-events:none;
+    background: url("img/bg2.png") center bottom/100% auto no-repeat;
+  }
+
+  /* rain canvas on top of backgrounds */
+  canvas{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    z-index:4;
+  }
+
+  .panel{
+    position:absolute; inset:0;
+    display:grid; place-items:center;
+    pointer-events:none;
+    z-index:5;
+  }
+  .box{
+    pointer-events:auto;
+    display:flex; flex-direction:column; gap:12px;
+    align-items:center;
+    padding:16px;
+    border-radius:22px;
+    background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(12px);
+    box-shadow:0 22px 70px rgba(0,0,0,.45);
+  }
+  .icons{display:flex; gap:14px; flex-wrap:wrap; justify-content:center}
+
+  /* ===== Hover đẹp cho icon ===== */
+  .iconBtn{
+    width:56px; height:56px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);
+    cursor:pointer;
+    display:grid; place-items:center;
+    padding:0;
+    position:relative;
+    transition:
+      transform .18s ease,
+      box-shadow .18s ease,
+      background .18s ease,
+      border-color .18s ease,
+      filter .18s ease;
+  }
+  .iconBtn:hover{
+    transform: translateY(-4px) scale(1.08);
+    box-shadow:
+      0 12px 35px rgba(110,231,255,.25),
+      0 16px 55px rgba(0,0,0,.35),
+      inset 0 0 0 1px rgba(255,255,255,.25);
+    background: rgba(255,255,255,.14);
+    border-color: rgba(110,231,255,.45);
+  }
+  .iconBtn::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:16px;
+    background: radial-gradient(circle at center, rgba(255,255,255,.35), transparent 60%);
+    opacity:0;
+    transition: opacity .25s ease;
+    pointer-events:none;
+  }
+  .iconBtn:active::after{ opacity:.35 }
+  .iconBtn.active{
+    background:rgba(255,255,255,.18);
+    border-color: rgba(255,255,255,.30);
+    transform:scale(1.08);
+  }
+  .iconBtn img{
+    width:30px;
+    height:30px;
+    object-fit:contain;
+    display:block;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
+    pointer-events:none;
+  }
+
+  .continueBtn{
+    padding:12px 18px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.14);
+    color:white;
+    font-weight:900;
+    cursor:pointer;
+  }
+
+  /* ===== MUSIC ===== */
+  .musicRow{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    align-items:center;
+    margin-top:2px;
+    flex-wrap:wrap;
+  }
+  .musicBtn{
+    width:56px;height:56px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);
+    cursor:pointer;
+    font-size:24px;
+    display:grid; place-items:center;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+    padding:0;
+  }
+  .musicBtn:hover{transform:translateY(-1px); background:rgba(255,255,255,.10)}
+  .musicBtn.active{
+    background:rgba(110,231,255,.18);
+    border-color: rgba(110,231,255,.35);
+    transform:scale(1.08);
+  }
+  .musicHint{
+    margin:0;
+    font-size:12px;
+    color:rgba(255,255,255,.62);
+    text-align:center;
+  }
+
+  /* ===== LOCK UI ===== */
+  .iconBtn.locked{
+    opacity:.70;
+    filter: grayscale(.25);
+  }
+  .iconBtn.locked:hover{
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 10px 28px rgba(255,80,120,.25);
+    border-color: rgba(255,80,120,.45);
+  }
+  .lockBadge{
+    position:absolute;
+    right:-6px;
+    top:-6px;
+    width:26px;
+    height:26px;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    background:rgba(0,0,0,.55);
+    border:1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(10px);
+    font-size:14px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    pointer-events:none;
+  }
+  .iconBtn.warn{ animation: warnShake .35s ease; }
+  @keyframes warnShake{
+    0%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+    100%{transform:translateX(0)}
+  }
+.lockConfirmToast{
+  position:fixed;
+  left:50%;
+  top:20px;                     /* 👈 đưa lên đầu */
+  transform:translateX(-50%) translateY(-12px);
+  padding:14px 18px;
+  border-radius:18px;
+  background:rgba(255,80,120,.20);
+  border:1px solid rgba(255,80,120,.55);
+  color:white;
+  font-weight:900;
+  font-size:13px;
+  text-align:center;
+  backdrop-filter: blur(12px);
+  z-index:999;
+  opacity:0;
+  pointer-events:none;
+  box-shadow:
+    0 10px 30px rgba(255,80,120,.35),
+    0 20px 60px rgba(0,0,0,.45);
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+/* khi hiện */
+.lockConfirmToast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0); /* trượt xuống nhẹ */
+}
+.lockConfirmToast{
+  position:fixed;
+  left:50%;
+  top:20px;                     /* 👈 đưa lên đầu */
+  transform:translateX(-50%) translateY(-12px);
+  padding:14px 18px;
+  border-radius:18px;
+  background:rgba(255,80,120,.20);
+  border:1px solid rgba(255,80,120,.55);
+  color:white;
+  font-weight:900;
+  font-size:13px;
+  text-align:center;
+  backdrop-filter: blur(12px);
+  z-index:999;
+  opacity:0;
+  pointer-events:none;
+  box-shadow:
+    0 10px 30px rgba(255,80,120,.35),
+    0 20px 60px rgba(0,0,0,.45);
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+/* khi hiện */
+.lockConfirmToast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0); /* trượt xuống nhẹ */
+}
+
+  .lockConfirmToast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(-6px);
+  }
+</style>
+</head>
+
+<body>
+  <div class="bg"></div>
+
+  <!-- GATE -->
+  <section class="gate" id="gate">
+    <div class="card" id="gateCard">
+      <div class="content">
+        <h1 class="title" id="qTitle">Bạn có phải robot không?</h1>
+        <p class="subtitle" id="qSub">Vui lòng trả lời để tiếp tục.</p>
+
+        <div class="choices" id="qChoices">
+          <button class="btn primary" id="btnNo">Không</button>
+          <button class="btn" id="btnYes">Có</button>
+        </div>
+
+        <div class="error" id="errText">Xin lỗi bạn không có quyền truy cập</div>
+
+        <div class="codePanel" id="codePanel">
+          <p class="hint">Nhập mật mã 6 số để kích hoạt</p>
+          <div class="codeRow" id="codeRow"></div>
+          <p class="hint" style="margin-top:8px;">Mã đúng: 100702</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="intro" id="intro">
+    <video id="introVideo" muted playsinline preload="auto">
+      <source src="img/video intro.mp4" type="video/mp4">
+    </video>
+  </section>
+  <button class="skipBtn" id="skipBtn">Bỏ qua</button>
+
+  <div class="countOverlay" id="countOverlay">
+    <div class="digit" id="digit">3</div>
+  </div>
+
+  <!-- NOEL SELECT -->
+  <section class="select" id="select">
+    <div class="bgLayer1"></div>
+    <div class="nightTint"></div>
+    <div class="skyFX"></div>
+    <div class="bgLayer2"></div>
+
+    <canvas id="selectCanvas"></canvas>
+
+    <div class="panel">
+      <div class="box">
+        <div class="icons" id="picker">
+          <button class="iconBtn active" data-type="img" data-value="img/ice.png" aria-label="Băng tuyết">
+            <img src="img/ice.png" alt="Băng tuyết">
+          </button>
+
+          <button class="iconBtn" data-type="img" data-value="img/1.png" aria-label="Ảnh 1">
+            <img src="img/1.png" alt="Ảnh 1">
+          </button>
+
+          <button class="iconBtn" data-type="img" data-value="img/2.png" aria-label="Ảnh 2">
+            <img src="img/2.png" alt="Ảnh 2">
+          </button>
+
+          <button class="iconBtn locked" id="icon3Lock" data-type="img" data-value="img/3.png" aria-label="Ảnh 3 (đang khóa)">
+            <img src="img/3.png" alt="Ảnh 3">
+            <span class="lockBadge" title="Bị khóa">🔒</span>
+          </button>
+        </div>
+
+        <button class="continueBtn" id="continueBtn">Tiếp tục</button>
+
+        <div class="musicRow" id="musicRow" aria-label="Chọn nhạc nền">
+          <button class="musicBtn active" data-track="music/1.mp3" aria-label="Nhạc 1">🎵</button>
+          <button class="musicBtn" data-track="music/2.mp3" aria-label="Nhạc 2">🎶</button>
+          <button class="musicBtn" data-track="music/3.mp3" aria-label="Nhạc 3">🎼</button>
+          <button class="musicBtn" data-track="music/4.mp3" aria-label="Nhạc 4">🎧</button>
+        </div>
+        <p class="musicHint">Chọn 1 hiệu ứng và âm nhạc</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="lockConfirmToast" id="lockConfirmToast">
+    🔒 Icon này đang bị khóa<br>
+    👉 Click lại lần nữa để mở thử thách Sudoku
+  </div>
+
+<script>
+/* ===================== AUDIO (beep) ===================== */
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+async function ensureAudio(){
+  const ctx = getCtx();
+  if (ctx.state !== "running") await ctx.resume();
+}
+function tone({freq=660, dur=0.12, gain=0.18, type="sine"}){
+  const ctx = getCtx();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+function unlockChime(){
+  tone({freq:523, dur:0.09, gain:0.16});
+  setTimeout(()=>tone({freq:659, dur:0.09, gain:0.16}), 90);
+  setTimeout(()=>tone({freq:784, dur:0.12, gain:0.18}), 180);
+}
+function tickSound(){ tone({freq:660, dur:0.10, gain:0.14}); }
+function finalTick(){ tone({freq:880, dur:0.14, gain:0.16}); }
+
+async function unlockAudioGesture(){
+  try{ await ensureAudio(); }catch{}
+  window.removeEventListener("pointerdown", unlockAudioGesture);
+  window.removeEventListener("keydown", unlockAudioGesture);
+}
+window.addEventListener("pointerdown", unlockAudioGesture, {passive:true});
+window.addEventListener("keydown", unlockAudioGesture);
+
+/* ===================== BGM (music) ===================== */
+const bgm = new Audio();
+bgm.preload = "auto";
+bgm.loop = true;
+bgm.volume = 0.05;
+
+let selectedTrack = localStorage.getItem("selectedTrack") || "music/1.mp3";
+bgm.src = selectedTrack;
+
+function markActiveMusic(track){
+  document.querySelectorAll(".musicBtn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.track === track);
+  });
+}
+async function playTrack(track){
+  selectedTrack = track;
+  localStorage.setItem("selectedTrack", selectedTrack);
+  bgm.src = selectedTrack;
+  try{
+    await ensureAudio().catch(()=>{});
+    await bgm.play();
+  }catch(e){
+    console.log("BGM play blocked:", e);
+  }
+  markActiveMusic(track);
+}
+function ensureBgmPlaying(){
+  if(bgm.paused) bgm.play().catch(()=>{});
+}
+window.addEventListener("load", () => markActiveMusic(selectedTrack));
+
+document.getElementById("musicRow").addEventListener("click", (e) => {
+  const btn = e.target.closest(".musicBtn");
+  if(!btn) return;
+  playTrack(btn.dataset.track);
+});
+
+/* ===================== GATE FLOW ===================== */
+const gate = document.getElementById("gate");
+const gateCard = document.getElementById("gateCard");
+const qTitle = document.getElementById("qTitle");
+const qSub = document.getElementById("qSub");
+const btnNo = document.getElementById("btnNo");
+const btnYes = document.getElementById("btnYes");
+const errText = document.getElementById("errText");
+const codePanel = document.getElementById("codePanel");
+const codeRow = document.getElementById("codeRow");
+
+let step = 1;
+function showError(){
+  errText.classList.add("show");
+  gateCard.classList.remove("shake");
+  void gateCard.offsetWidth;
+  gateCard.classList.add("shake");
+}
+function clearError(){ errText.classList.remove("show"); }
+
+btnYes.addEventListener("click", async () => {
+  await ensureAudio().catch(()=>{});
+  if(step === 1){
+    showError();
+  } else if(step === 2){
+    clearError();
+    step = 3;
+    qTitle.textContent = "Nhập mật mã kích hoạt";
+    qSub.textContent = "Nhập đúng 6 chữ số để mở trang.";
+    btnYes.style.display = "none";
+    btnNo.style.display = "none";
+    codePanel.style.display = "block";
+    buildCodeInputs();
+    codeRow.querySelector("input")?.focus();
+  }
+});
+btnNo.addEventListener("click", async () => {
+  await ensureAudio().catch(()=>{});
+  if(step === 1){
+    clearError();
+    step = 2;
+    qTitle.textContent = "Bạn có phải Khánh Ly không?";
+    qSub.textContent = "Chọn đúng để tiếp tục.";
+  } else if(step === 2){
+    showError();
+  }
+});
+
+function buildCodeInputs(){
+  codeRow.innerHTML = "";
+  const inputs = [];
+  for(let i=0;i<6;i++){
+    const inp = document.createElement("input");
+    inp.className = "codeInput";
+    inp.inputMode = "numeric";
+    inp.maxLength = 1;
+    inp.autocomplete = "one-time-code";
+    inp.pattern = "[0-9]*";
+    inp.addEventListener("input", () => {
+      inp.value = inp.value.replace(/\D/g,"").slice(0,1);
+      if(inp.value && i < 5) inputs[i+1].focus();
+      checkCode(inputs);
+    });
+    inp.addEventListener("keydown", (e) => {
+      if(e.key === "Backspace" && !inp.value && i>0) inputs[i-1].focus();
+      if(e.key === "Enter") checkCode(inputs, true);
+    });
+    inputs.push(inp);
+    codeRow.appendChild(inp);
+  }
+}
+
+function checkCode(inputs, force=false){
+  const code = inputs.map(x=>x.value||"").join("");
+  if(code.length < 6 && !force){ clearError(); return; }
+  if(code === "100702"){
+    clearError();
+    unlockChime();
+    hideGate();
+    startCountdownThenVideo();
+  } else if(code.length === 6){
+    showError();
+    inputs.forEach(i=>i.value="");
+    inputs[0].focus();
+  }
+}
+function hideGate(){
+  gate.style.opacity = "0";
+  gate.style.pointerEvents = "none";
+  setTimeout(()=> gate.style.display="none", 260);
+}
+
+/* ===================== COUNTDOWN + VIDEO ===================== */
+const intro = document.getElementById("intro");
+const video = document.getElementById("introVideo");
+const countOverlay = document.getElementById("countOverlay");
+const digitEl = document.getElementById("digit");
+const skipBtn = document.getElementById("skipBtn");
+const select = document.getElementById("select");
+
+video.controls = false;
+try{ video.pause(); video.currentTime = 0; }catch(e){}
+
+function setDigit(n){
+  digitEl.textContent = n;
+  digitEl.style.animation = "none";
+  void digitEl.offsetWidth;
+  digitEl.style.animation = "";
+}
+
+async function startCountdownThenVideo(){
+  await ensureAudio().catch(()=>{});
+  try{ video.pause(); video.currentTime = 0; }catch(e){}
+
+  countOverlay.style.display = "grid";
+  skipBtn.style.display = "none";
+  intro.classList.remove("video-on");
+
+  let t = 3;
+  setDigit(t);
+
+  const timer = setInterval(async () => {
+    tickSound();
+    t -= 1;
+    if(t > 0){ setDigit(t); return; }
+    clearInterval(timer);
+    finalTick();
+
+    intro.classList.add("video-on");
+    countOverlay.style.display = "none";
+    skipBtn.style.display = "block";
+
+    try{
+      video.muted = false;
+      video.volume = 0.20;
+      await video.play();
+    }catch(e){
+      try{
+        video.muted = true;
+        await video.play();
+      }catch(_){}
+    }
+  }, 1000);
+}
+
+function toSelect(){
+  try{ video.pause(); }catch(e){}
+  intro.style.display = "none";
+  skipBtn.style.display = "none";
+  select.style.display = "block";
+  startRain(selectEngine);
+  ensureBgmPlaying();
+  applyIcon3LockState();
+}
+skipBtn.addEventListener("click", toSelect);
+video.addEventListener("ended", toSelect);
+
+/* ===================== ICON RAIN ENGINE (IMAGE) ===================== */
+function createRain(canvas){
+  const ctx = canvas.getContext("2d");
+  let imgEl = null;
+  let imgReady = false;
+
+  let parts = [];
+  let started = false;
+
+  function resize(){
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const rand = (a,b)=>Math.random()*(b-a)+a;
+
+  function loadImage(src){
+    imgReady = false;
+    imgEl = new Image();
+    imgEl.onload = () => { imgReady = true; };
+    imgEl.src = src;
+  }
+
+  function spawn(){
+    if(parts.length > 90) return;
+    const giant = Math.random() < 0.06;
+    parts.push({
+      x: rand(0, innerWidth),
+      y: rand(-120, -10),
+      vy: giant ? rand(55, 105) : rand(40, 90),
+      vx: rand(-6, 6),
+      r: rand(-Math.PI, Math.PI),
+      vr: giant ? rand(-0.22, 0.22) : rand(-0.35, 0.35),
+      s: giant ? rand(48, 90) : rand(14, 24),
+      a: giant ? rand(0.85, 1.0) : rand(0.65, 0.95),
+      wob: rand(0.8, 1.8),
+      giant
+    });
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    if(Math.random() < 0.035) spawn();
+
+    for(const p of parts){
+      p.y += p.vy * 0.016;
+      p.x += p.vx * 0.016 + Math.sin((p.y*0.02)+p.wob)*0.35;
+      p.r += p.vr * 0.016;
+
+      ctx.save();
+      ctx.globalAlpha = p.a;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.r);
+
+      if(imgEl && imgReady){
+        const size = p.giant ? (p.s + 40) : (p.s + 10);
+        ctx.drawImage(imgEl, -size/2, -size/2, size, size);
+      }
+
+      ctx.restore();
+    }
+
+    parts = parts.filter(p => p.y < innerHeight + 120 && p.x > -220 && p.x < innerWidth + 220);
+    requestAnimationFrame(loop);
+  }
+
+  function setIconImage(src){ loadImage(src); }
+
+  function start(){
+    if(started) return;
+    started = true;
+    for(let i=0;i<18;i++) spawn();
+    requestAnimationFrame(loop);
+  }
+  function reset(){
+    parts = [];
+    for(let i=0;i<18;i++) spawn();
+  }
+
+  return { setIconImage, start, reset };
+}
+function startRain(engine){ engine.start(); }
+
+const selectCanvas = document.getElementById("selectCanvas");
+const selectEngine = createRain(selectCanvas);
+
+/* ===================== PICK ICON + KHÓA ICON 3 (CÁCH 2: KHÔNG LƯU) ===================== */
+let selectedType = "img";
+let selectedValue = "img/ice.png";
+
+const picker = document.getElementById("picker");
+const lockConfirmToast = document.getElementById("lockConfirmToast");
+
+let lockConfirmTimer = null;
+let lockAwaitConfirm = false;
+
+function showLockConfirm(){
+  lockConfirmToast.classList.add("show");
+  clearTimeout(lockConfirmTimer);
+  lockConfirmTimer = setTimeout(()=>{
+    lockConfirmToast.classList.remove("show");
+    lockAwaitConfirm = false;
+  }, 2200);
+}
+
+/* ✅ mở khóa chỉ trong RAM */
+let icon3Unlocked = false;
+
+function isIcon3Unlocked(){ return icon3Unlocked === true; }
+
+function applyIcon3LockState(){
+  const btn3 = document.getElementById("icon3Lock");
+  if(!btn3) return;
+
+  if(isIcon3Unlocked()){
+    btn3.classList.remove("locked");
+    btn3.setAttribute("aria-label", "Ảnh 3");
+    const badge = btn3.querySelector(".lockBadge");
+    if(badge) badge.remove();
+  }else{
+    btn3.classList.add("locked");
+    btn3.setAttribute("aria-label", "Ảnh 3 (đang khóa)");
+    if(!btn3.querySelector(".lockBadge")){
+      const b = document.createElement("span");
+      b.className = "lockBadge";
+      b.textContent = "🔒";
+      btn3.appendChild(b);
+    }
+  }
+}
+
+/* nhận thắng sudoku */
+window.addEventListener("message", (ev) => {
+  if(ev?.data?.type === "SUDOKU_UNLOCKED_ICON3"){
+    icon3Unlocked = true;
+    applyIcon3LockState();
+  }
+});
+
+picker.addEventListener("click", (e) => {
+  const btn = e.target.closest(".iconBtn");
+  if(!btn) return;
+
+  const isIcon3 = (btn.dataset.type === "img" && btn.dataset.value === "img/3.png");
+
+  if(isIcon3 && !isIcon3Unlocked()){
+    btn.classList.remove("warn");
+    void btn.offsetWidth;
+    btn.classList.add("warn");
+
+    if(!lockAwaitConfirm){
+      lockAwaitConfirm = true;
+      showLockConfirm();
+      return;
+    }
+    lockConfirmToast.classList.remove("show");
+    lockAwaitConfirm = false;
+    window.open("sodoku.html", "_blank");
+    return;
+  }
+
+  document.querySelectorAll(".iconBtn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  selectedType = btn.dataset.type;
+  selectedValue = btn.dataset.value;
+
+  selectEngine.setIconImage(selectedValue);
+  selectEngine.reset();
+});
+
+/* ===================== CONTINUE ===================== */
+document.getElementById("continueBtn").addEventListener("click", () => {
+  localStorage.setItem("selectedType", selectedType);
+  localStorage.setItem("selectedValue", selectedValue);
+  localStorage.setItem("selectedTrack", selectedTrack);
+
+  bgm.pause();
+  bgm.currentTime = 0;
+
+  window.open("christmas.html", "_blank");
+});
+
+/* default rain = ice.png */
+selectEngine.setIconImage("img/ice.png");
+applyIcon3LockState();
+</script>
+</body>
+</html>

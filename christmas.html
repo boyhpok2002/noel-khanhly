@@ -1,0 +1,3015 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game - Hồ sơ & Ca cấp cứu</title>
+
+  <style>
+    /* ==========================
+   ✅ INTRO SCREEN
+========================== */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(900px 600px at 50% 30%, rgba(255, 140, 170, .10), rgba(0, 0, 0, .86) 70%),
+        rgba(0, 0, 0, .55);
+      backdrop-filter: blur(10px);
+    }
+
+    .intro.hidden {
+      display: none !important;
+    }
+
+    .introInner {
+      width: min(520px, 92vw);
+      text-align: center;
+      color: rgba(255, 255, 255, .92);
+      user-select: none;
+    }
+
+    .introTop {
+      font-weight: 1100;
+      letter-spacing: .25px;
+      font-size: 16px;
+      margin-bottom: 14px;
+      text-shadow: 0 10px 24px rgba(0, 0, 0, .55);
+    }
+
+    .introHeartBtn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      outline: none;
+    }
+
+    .introHeart {
+      width: 170px;
+      height: auto;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, .65));
+      animation: heartBeatSlow 1.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes heartBeatSlow {
+      0% {
+        transform: scale(1);
+      }
+
+      22% {
+        transform: scale(1.07);
+      }
+
+      45% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .introBottom {
+      margin-top: 14px;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, .86);
+    }
+
+    .introTiny {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 850;
+      color: rgba(255, 255, 255, .62);
+    }
+
+    :root {
+      --bg: #05060a;
+      --text: rgba(255, 255, 255, .92);
+      --shotH: 240px;
+      --dlgBottom: 18px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    /* ===== NỀN ===== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .bgLayer1 {
+      position: absolute;
+      inset: 0;
+      background: url("img/bg1.png") center/cover no-repeat;
+      z-index: 0;
+    }
+
+    .nightTint {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 520px at 30% 18%, rgba(80, 140, 255, .10), transparent 60%),
+        radial-gradient(900px 520px at 70% 22%, rgba(160, 120, 255, .10), transparent 60%),
+        linear-gradient(180deg, rgba(0, 0, 0, .25), rgba(0, 0, 0, .60) 80%);
+      mix-blend-mode: multiply;
+    }
+
+    .skyFX {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(140px 140px at 86% 16%,
+          rgba(255, 255, 255, .95) 0%,
+          rgba(255, 255, 255, .58) 28%,
+          rgba(255, 255, 255, .18) 48%,
+          rgba(255, 255, 255, 0) 70%),
+        radial-gradient(520px 320px at 86% 16%,
+          rgba(110, 231, 255, .16) 0%,
+          rgba(110, 231, 255, .08) 42%,
+          rgba(110, 231, 255, 0) 72%),
+        radial-gradient(2px 2px at 12% 14%, rgba(255, 255, 255, .78) 50%, transparent 60%),
+        radial-gradient(2px 2px at 22% 22%, rgba(255, 255, 255, .58) 50%, transparent 60%),
+        radial-gradient(1px 1px at 32% 10%, rgba(255, 255, 255, .64) 50%, transparent 60%),
+        radial-gradient(2px 2px at 42% 18%, rgba(255, 255, 255, .56) 50%, transparent 60%),
+        radial-gradient(1px 1px at 52% 12%, rgba(255, 255, 255, .64) 50%, transparent 60%),
+        radial-gradient(2px 2px at 62% 22%, rgba(255, 255, 255, .52) 50%, transparent 60%),
+        radial-gradient(1px 1px at 72% 10%, rgba(255, 255, 255, .60) 50%, transparent 60%),
+        radial-gradient(2px 2px at 78% 26%, rgba(255, 255, 255, .52) 50%, transparent 60%),
+        radial-gradient(1px 1px at 18% 32%, rgba(255, 255, 255, .46) 50%, transparent 60%),
+        radial-gradient(2px 2px at 36% 34%, rgba(255, 255, 255, .44) 50%, transparent 60%),
+        radial-gradient(1px 1px at 58% 36%, rgba(255, 255, 255, .42) 50%, transparent 60%),
+        radial-gradient(2px 2px at 70% 34%, rgba(255, 255, 255, .44) 50%, transparent 60%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 86%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 86%);
+    }
+
+    .bgLayer2 {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: url("img/bg2.png") center bottom/100% auto no-repeat;
+    }
+
+    canvas#c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+    }
+
+    .tip {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 12;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, .28);
+      border: 1px solid rgba(255, 255, 255, .14);
+      color: rgba(255, 255, 255, .78);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    /* ===== UI chung ===== */
+    .ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      pointer-events: none;
+    }
+
+    .screen {
+      width: min(380px, 90vw);
+      pointer-events: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== Screen 1: Hồ sơ ===== */
+    .profileCard {
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(700px 420px at 20% 12%, #fff6ea 0%, #ffe9f1 38%, transparent 62%),
+        radial-gradient(700px 420px at 86% 40%, #eafff8 0%, #f7fff9 38%, transparent 64%),
+        linear-gradient(180deg, #fff8f0, #fff1f6);
+      border: 1px solid rgba(255, 196, 204, .75);
+      box-shadow: 0 18px 70px rgba(0, 0, 0, .52), 0 0 0 1px rgba(255, 255, 255, .80) inset;
+    }
+
+    .profileCard::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      pointer-events: none;
+      opacity: .55;
+      mix-blend-mode: multiply;
+      background:
+        radial-gradient(520px 180px at 30% 0%, rgba(255, 170, 180, .42), transparent 60%),
+        radial-gradient(520px 180px at 70% 0%, rgba(255, 210, 140, .36), transparent 60%);
+    }
+
+    .pHeader {
+      padding: 12px 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid rgba(255, 196, 204, .85);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, .08);
+      color: #6a2d37;
+      font-weight: 950;
+      letter-spacing: .25px;
+      font-size: 12px;
+    }
+
+    .pBadge .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff8aa6, #ffd38a);
+      box-shadow: 0 0 16px rgba(255, 138, 166, .30);
+    }
+
+    .pContent {
+      padding: 12px 14px 14px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .portraitShell {
+      width: 128px;
+      height: 128px;
+      border-radius: 18px;
+      padding: 4px;
+      background: linear-gradient(135deg, #ff8aa6, #ffd38a);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .16), 0 0 18px rgba(255, 138, 166, .16);
+      opacity: 0;
+      transform: translateY(8px) scale(.98);
+    }
+
+    .portraitShell.show {
+      animation: popIn .45s ease forwards;
+    }
+
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .portrait {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      display: block;
+      object-fit: cover;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .06);
+    }
+
+    .name {
+      font-size: 20px;
+      font-weight: 1000;
+      letter-spacing: .2px;
+      color: #5a2730;
+      opacity: 0;
+      transform: translateY(8px);
+      text-align: center;
+    }
+
+    .name.show {
+      animation: fadeUp .35s ease forwards;
+    }
+
+    .quote {
+      margin-top: -4px;
+      text-align: center;
+      color: rgba(90, 39, 48, .70);
+      font-weight: 850;
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 38ch;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .quote.show {
+      animation: fadeUp .35s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .item {
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(255, 196, 204, .70);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .07);
+      padding: 10px 10px 9px;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .item.show {
+      animation: itemIn .35s ease forwards;
+    }
+
+    @keyframes itemIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .label {
+      color: rgba(120, 55, 65, .65);
+      font-size: 10px;
+      font-weight: 1000;
+      letter-spacing: .25px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .value {
+      color: #5a2730;
+      font-size: 12.5px;
+      font-weight: 950;
+      line-height: 1.25;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #fff6ef;
+      border: 1px solid rgba(255, 211, 138, .90);
+      color: #7a3a2a;
+      font-size: 11px;
+      font-weight: 950;
+      margin-top: 7px;
+      user-select: none;
+    }
+
+    .pill .miniDot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff8aa6, #ffd38a);
+    }
+
+    .footerHint {
+      margin-top: 4px;
+      color: rgba(90, 39, 48, .62);
+      font-size: 11px;
+      font-weight: 900;
+      user-select: none;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .actions {
+      width: 100%;
+      margin-top: 2px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 196, 204, .85);
+      background: #fff;
+      color: #5a2730;
+      padding: 10px 12px;
+      border-radius: 16px;
+      font-weight: 1000;
+      letter-spacing: .2px;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .10);
+      background: #fffdfb;
+    }
+
+    .btnPrimary {
+      background: linear-gradient(135deg, #ff8aa6, #ffd38a);
+      color: #4a1f27;
+      border: 1px solid rgba(255, 170, 180, .75);
+    }
+
+    .btnPrimary:hover {
+      background: linear-gradient(135deg, #ff99b1, #ffe0a8);
+    }
+
+    .caret {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      margin-left: 2px;
+      border-radius: 3px;
+      background: rgba(90, 39, 48, .52);
+      transform: translateY(2px);
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      45% {
+        opacity: 1
+      }
+
+      55%,
+      100% {
+        opacity: 0
+      }
+    }
+
+    /* ===== Screen 2 overlay ===== */
+    .nightOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(1000px 600px at 50% 20%, rgba(20, 30, 60, .25), rgba(0, 0, 0, .70) 70%),
+        linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(0, 0, 0, .75));
+      transition: opacity .45s ease;
+    }
+
+    .nightOverlay.on {
+      opacity: 1;
+    }
+
+    /* ===== ẢNH TO ===== */
+    .sceneShotFixed {
+      position: fixed;
+      left: 50%;
+      top: 72px;
+      transform: translateX(-50%) scale(.985);
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.05s ease, transform 1.05s ease;
+      will-change: opacity, transform;
+      display: none;
+    }
+
+    .sceneShotFixed.big27 .sceneShotInner {
+      height: 360px;
+    }
+
+    .sceneShotFixed.active {
+      display: block;
+    }
+
+    .sceneShotFixed.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .sceneShotInner {
+      height: var(--shotH);
+      width: fit-content;
+      max-width: 92vw;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, .10);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .55);
+      overflow: hidden;
+      background: rgba(0, 0, 0, .18);
+      margin: 0 auto;
+    }
+
+    .sceneShotFixed img {
+      height: 100%;
+      width: auto;
+      max-width: 92vw;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sceneShotHint {
+      margin-top: 10px;
+      text-align: center;
+      color: rgba(255, 255, 255, .78);
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: .2px;
+      user-select: none;
+    }
+
+    /* ===== Hộp thoại ===== */
+    .dialogueWrap {
+      width: min(560px, 92vw);
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: var(--dlgBottom);
+      z-index: 11;
+      pointer-events: auto;
+    }
+
+    .charBust {
+      position: absolute;
+      left: -6px;
+      top: -120px;
+      width: 160px;
+      height: auto;
+      border: none;
+      background: none;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+      display: none;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .charBust img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .45));
+    }
+
+    .charBust.show {
+      display: block;
+      animation: bustFloatIn .35s ease-out both;
+    }
+
+    @keyframes bustFloatIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .dialogueBox {
+      border-radius: 18px;
+      background: rgba(0, 0, 0, .48);
+      border: 1px solid rgba(255, 255, 255, .14);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .55);
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    .dialogueBox.hiddenBox {
+      display: none;
+    }
+
+    .dIndex {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      color: rgba(255, 255, 255, .92);
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .16);
+      backdrop-filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .dHeader {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px 0;
+      min-height: 26px;
+    }
+
+    .speakerName {
+      color: rgba(255, 255, 255, .92);
+      font-weight: 1000;
+      font-size: 13px;
+      letter-spacing: .2px;
+    }
+
+    .dText {
+      padding: 8px 12px 12px;
+      color: rgba(255, 255, 255, .92);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 76px;
+      white-space: pre-wrap;
+    }
+
+    .dFooter {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px 12px;
+      flex-wrap: wrap;
+    }
+
+    .dBtn {
+      cursor: pointer;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .10);
+      color: rgba(255, 255, 255, .92);
+      font-weight: 900;
+      padding: 9px 12px;
+      letter-spacing: .2px;
+    }
+
+    .dBtn:hover {
+      background: rgba(255, 255, 255, .14);
+    }
+
+    .choiceBtn {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .08);
+      color: rgba(255, 255, 255, .92);
+      font-weight: 950;
+      padding: 10px 12px;
+      letter-spacing: .2px;
+      cursor: pointer;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .choiceBtn:hover {
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .dFooter.choicesRow {
+      display: flex;
+      gap: 10px;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+
+    .dFooter.choicesRow .choiceBtn {
+      flex: 1 1 0;
+    }
+
+    @media (max-width: 520px) {
+      .dFooter.choicesRow {
+        flex-wrap: wrap;
+      }
+
+      .dFooter.choicesRow .choiceBtn {
+        flex: 1 1 calc(50% - 10px);
+      }
+
+      .dFooter.choicesRow .choiceBtn:last-child {
+        flex-basis: 100%;
+      }
+    }
+
+    .screen2 {
+      display: none;
+    }
+
+    .screen2.on {
+      display: block;
+    }
+
+    /* ===== CPR Mini-game UI ===== */
+    .cprWrap {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: radial-gradient(1200px 700px at 50% 20%, rgba(0, 255, 170, .08), rgba(0, 0, 0, .75) 70%),
+        rgba(0, 0, 0, .55);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    .cprWrap.hidden {
+      display: none !important;
+    }
+
+    .cprCard {
+      width: min(680px, 94vw);
+      border-radius: 18px;
+      border: 1px solid rgba(0, 255, 170, .22);
+      background: linear-gradient(180deg, rgba(0, 0, 0, .78), rgba(0, 0, 0, .62));
+      box-shadow: 0 28px 110px rgba(0, 0, 0, .72),
+        0 0 0 1px rgba(255, 255, 255, .06) inset,
+        0 0 40px rgba(0, 255, 170, .10);
+      padding: 14px;
+    }
+
+    .monTop {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .monTitle {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .monTitle .name {
+      font-weight: 1100;
+      letter-spacing: .25px;
+      color: rgba(255, 255, 255, .92);
+      font-size: 14px;
+      opacity: 1;
+      transform: none;
+    }
+
+    .monTitle .sub {
+      font-weight: 900;
+      font-size: 12px;
+      color: rgba(0, 255, 170, .78);
+    }
+
+    .monVitals {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .vitalPill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .06);
+      color: rgba(255, 255, 255, .88);
+      font-weight: 950;
+      font-size: 12px;
+    }
+
+    .vitalPill .k {
+      color: rgba(255, 255, 255, .60);
+      font-weight: 900;
+      font-size: 11px;
+    }
+
+    .vitalPill .v {
+      color: rgba(0, 255, 170, .92);
+      font-weight: 1100;
+    }
+
+    .monHud {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .cprHint {
+      color: rgba(255, 255, 255, .78);
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 60ch;
+    }
+
+    .cprTimer {
+      color: rgba(255, 255, 255, .92);
+      font-weight: 1100;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .cprEcgShell {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 170, .18);
+      background: radial-gradient(900px 420px at 50% 30%, rgba(0, 255, 170, .06), transparent 60%),
+        rgba(0, 0, 0, .55);
+    }
+
+    .cprEcg {
+      width: 100%;
+      height: 240px;
+      display: block;
+    }
+
+    .heartBtn {
+      margin: 14px auto 6px;
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 170, .22);
+      background: radial-gradient(60px 60px at 30% 30%, rgba(0, 255, 170, .10), rgba(255, 255, 255, .05));
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: pointer;
+      transform: translateZ(0);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .06) inset, 0 0 28px rgba(0, 255, 170, .10);
+    }
+
+    .heartBtn:hover {
+      background: radial-gradient(60px 60px at 30% 30%, rgba(0, 255, 170, .14), rgba(255, 255, 255, .06));
+    }
+
+    .heartBtn:active {
+      transform: scale(.98);
+    }
+
+    .heartBtn img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55));
+    }
+
+    .heartPulseRing {
+      position: absolute;
+      inset: -6px;
+      border-radius: 999px;
+      border: 2px solid rgba(0, 255, 170, .30);
+      opacity: 0;
+      transform: scale(.9);
+      pointer-events: none;
+    }
+
+    .heartBtn.pulse .heartPulseRing {
+      animation: ring .35s ease-out both;
+    }
+
+    @keyframes ring {
+      from {
+        opacity: .7;
+        transform: scale(.9);
+      }
+
+      to {
+        opacity: 0;
+        transform: scale(1.12);
+      }
+    }
+
+    .miniNote {
+      text-align: center;
+      color: rgba(255, 255, 255, .62);
+      font-weight: 900;
+      font-size: 11px;
+      margin-top: 2px;
+      user-select: none;
+    }
+
+    /* ===== NÚT NHỎ ===== */
+    .quickCprBtn {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 170, .22);
+      background: rgba(0, 0, 0, .35);
+      color: rgba(255, 255, 255, .90);
+      font-weight: 950;
+      font-size: 12px;
+      letter-spacing: .2px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .40);
+      user-select: none;
+    }
+
+    .quickCprBtn:hover {
+      background: rgba(0, 0, 0, .45);
+    }
+
+    .quickCprDot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 255, 170, .95);
+      box-shadow: 0 0 18px rgba(0, 255, 170, .45);
+    }
+
+    .quickWinBtn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 210, 120, .26);
+      background: rgba(0, 0, 0, .35);
+      color: rgba(255, 255, 255, .92);
+      font-weight: 950;
+      font-size: 12px;
+      letter-spacing: .2px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .40);
+      user-select: none;
+    }
+
+    .quickWinBtn:hover {
+      background: rgba(0, 0, 0, .45);
+    }
+
+    .quickWinDot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 210, 120, .95);
+      box-shadow: 0 0 18px rgba(255, 210, 120, .45);
+    }
+
+    /* ✅ FADE-IN cho ẢNH TO + ẢNH HỘP THOẠI */
+    .sceneShotInner img,
+    .charBust img {
+      opacity: 0;
+      transform: translateY(6px) scale(1.01);
+      transition: opacity .85s ease, transform .85s ease;
+      will-change: opacity, transform;
+    }
+
+    .sceneShotFixed.show .sceneShotInner img,
+    .charBust.show img {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ==========================
+       ✅ MINI GAME: RACE UI
+    ========================== */
+    .raceWrap {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background:
+        radial-gradient(1200px 700px at 50% 10%, rgba(255, 210, 120, .08), rgba(0, 0, 0, .82) 72%),
+        rgba(0, 0, 0, .55);
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    .raceWrap.hidden {
+      display: none !important;
+    }
+
+    .raceCard {
+      width: min(720px, 94vw);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 210, 120, .22);
+      background: linear-gradient(180deg, rgba(0, 0, 0, .78), rgba(0, 0, 0, .60));
+      box-shadow: 0 28px 110px rgba(0, 0, 0, .72),
+        0 0 0 1px rgba(255, 255, 255, .06) inset,
+        0 0 40px rgba(255, 210, 120, .08);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .raceTop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .raceTitle {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      color: rgba(255, 255, 255, .92);
+      font-weight: 1100;
+      letter-spacing: .2px;
+      font-size: 14px;
+    }
+
+    .raceSub {
+      color: rgba(255, 210, 120, .82);
+      font-weight: 950;
+      font-size: 12px;
+    }
+
+    .raceHud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .racePill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .06);
+      color: rgba(255, 255, 255, .88);
+      font-weight: 950;
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .racePill .k {
+      color: rgba(255, 255, 255, .60);
+      font-weight: 900;
+      font-size: 11px;
+    }
+
+    .racePill .v {
+      color: rgba(255, 210, 120, .95);
+      font-weight: 1100;
+    }
+
+    .raceHint {
+      color: rgba(255, 255, 255, .76);
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      max-width: 70ch;
+    }
+
+    .raceArena {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .10);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)),
+        radial-gradient(900px 500px at 50% 0%, rgba(255, 210, 120, .06), transparent 55%),
+        rgba(0, 0, 0, .45);
+    }
+
+    .raceRoad {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(180deg,
+          rgba(255, 255, 255, .08) 0px,
+          rgba(255, 255, 255, .08) 18px,
+          rgba(255, 255, 255, 0) 18px,
+          rgba(255, 255, 255, 0) 44px);
+      opacity: .35;
+      transform: translateY(0);
+      pointer-events: none;
+    }
+
+    .raceLaneMask {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, .55));
+    }
+
+    .sprite {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .bullet {
+      position: absolute;
+      width: 10px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 210, 120, .95);
+      box-shadow: 0 0 14px rgba(255, 210, 120, .35);
+      pointer-events: none;
+    }
+
+    .raceToast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, .55);
+      border: 1px solid rgba(255, 255, 255, .14);
+      color: rgba(255, 255, 255, .92);
+      font-weight: 1000;
+      letter-spacing: .2px;
+      display: none;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .raceToast.show {
+      display: block;
+      animation: toastPop .22s ease-out both;
+    }
+
+    @keyframes toastPop {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="bgLayer1"></div>
+    <div class="nightTint"></div>
+    <div class="skyFX"></div>
+    <div class="bgLayer2"></div>
+  </div>
+
+  <canvas id="c"></canvas>
+  <div class="nightOverlay" id="nightOverlay" aria-hidden="true"></div>
+  <!-- ✅ INTRO (màn hình mở đầu) -->
+  <div class="intro" id="intro">
+    <div class="introInner">
+      <div class="introTop">NHỊP ĐẬP TRÁI TIM</div>
+
+      <button class="introHeartBtn" id="introStartBtn" type="button" aria-label="Bắt đầu">
+        <img class="introHeart" src="img/tim.png" alt="tim" />
+      </button>
+
+      <div class="introBottom">
+        Bạn hãy nhập vai vào 1 cô bác sĩ trẻ tên Khánh Ly<br />
+        và tham gia vào câu truyện của cô ấy.
+      </div>
+
+      <div class="introTiny">(Click vào trái tim để bắt đầu)</div>
+    </div>
+  </div>
+
+
+  <!-- NÚT NHỎ -->
+  <button class="quickCprBtn" id="quickCprBtn" type="button" title="Mở mini game hồi sức tim">
+    <span class="quickCprDot"></span> Mini Game
+  </button>
+
+  <button class="quickWinBtn" id="quickWinBtn" type="button" title="Nhảy tới SUCCESS">
+    <span class="quickWinDot"></span> SUCCESS
+  </button>
+
+  <!-- ✅ NÚT MỞ MINI GAME ĐUA XE -->
+  <button class="quickWinBtn" id="quickRaceBtn" type="button" title="Mở mini game đua xe" style="top:52px;">
+    <span class="quickWinDot"></span> RACE
+  </button>
+
+  <!-- ===== SCREEN 1 ===== -->
+  <div class="ui" id="screen1">
+    <div class="screen">
+      <section class="profileCard" aria-label="Hồ sơ nhân vật">
+        <div class="pHeader">
+          <div class="pBadge"><span class="dot"></span> HỒ SƠ</div>
+          <div class="pHint"></div>
+        </div>
+
+        <div class="pContent">
+          <div class="portraitShell" id="portraitShell">
+            <img class="portrait" src="img/hs.png" alt="Trần Khánh Ly" />
+          </div>
+
+          <div class="name" id="name"></div>
+          <div class="quote" id="quote"></div>
+
+          <div class="grid">
+            <div class="item" id="item1">
+              <div class="label">Tuổi</div>
+              <div class="value" id="ageVal"></div>
+            </div>
+            <div class="item" id="item2">
+              <div class="label">Tình trạng</div>
+              <div class="value" id="statusVal"></div>
+              <div class="pill"><span class="miniDot"></span> Độc thân</div>
+            </div>
+            <div class="item" id="item3">
+              <div class="label">Nghề nghiệp</div>
+              <div class="value" id="jobVal"></div>
+            </div>
+            <div class="item" id="item4">
+              <div class="label">Tính cách</div>
+              <div class="value" id="traitVal"></div>
+            </div>
+          </div>
+
+          <div class="footerHint" id="footerHint">Đang tải hồ sơ…</div>
+
+          <div class="actions">
+            <button class="btn btnPrimary" id="toPage2Btn" type="button">TIẾP ▶</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2 ===== -->
+  <div class="screen2" id="screen2">
+    <div class="sceneShotFixed" id="sceneShot" aria-hidden="true">
+      <div class="sceneShotInner">
+        <img id="sceneShotImg" src="img/t1.png" alt="scene" />
+      </div>
+      <div class="sceneShotHint" id="sceneShotHint"></div>
+    </div>
+
+    <div class="dialogueWrap" id="dialogueWrap">
+      <div class="charBust" id="charBust" aria-hidden="true">
+        <img id="charBustImg" src="img/kl-1.png" alt="nhân vật" />
+      </div>
+
+      <div class="dialogueBox" id="dialogueBox" role="button" aria-label="Click để tiếp tục">
+        <div class="dIndex" id="dIndex">1</div>
+
+        <div class="dHeader">
+          <div class="speakerName" id="speakerName"></div>
+        </div>
+        <div class="dText" id="dText"></div>
+
+        <div class="dFooter" id="dFooter">
+          <button class="dBtn" id="dNext" type="button">Tiếp ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MINI GAME: CPR ===== -->
+  <div class="cprWrap hidden" id="cprWrap" aria-hidden="true">
+    <div class="cprCard">
+      <div class="monTop">
+        <div class="monTitle">
+          <div class="name">CỨU CRUSH</div>
+          <div class="sub">CỦA ĐỜI MÌNH</div>
+        </div>
+
+        <div class="monVitals">
+          <div class="vitalPill"><span class="k">BPM</span> <span class="v" id="bpmVal">80</span></div>
+          <div class="vitalPill"><span class="k">Beat</span> <span class="v" id="cprStat">0/12</span></div>
+          <div class="vitalPill"><span class="k">Strike</span> <span class="v" id="strikeVal">0/5</span></div>
+        </div>
+      </div>
+
+      <div class="monHud">
+        <div class="cprHint" id="cprHint">Bấm nhịp đều tay. Lệch nhịp sẽ bị nhắc nhở và tính strike.</div>
+        <div class="cprTimer" id="cprTimer">25s</div>
+      </div>
+
+      <div class="cprEcgShell">
+        <canvas class="cprEcg" id="ecgCanvas" width="820" height="240"></canvas>
+      </div>
+
+      <button class="heartBtn" id="heartBtn" type="button" aria-label="Bấm nhịp đều">
+        <img src="img/heart.png" alt="heart" />
+        <span class="heartPulseRing" aria-hidden="true"></span>
+      </button>
+
+      <div class="miniNote">Mẹo: bấm đều tay. Lệch nhiều sẽ có âm cảnh báo.</div>
+    </div>
+  </div>
+
+  <!-- ✅ MINI GAME: RACE -->
+  <div class="raceWrap hidden" id="raceWrap" aria-hidden="true">
+    <div class="raceCard">
+      <div class="raceTop">
+        <div class="raceTitle">
+          CỨU CRUSH CỦA ĐỜI MÌNH
+          <span class="raceSub">(← → để né, sau 8s tự bắn)</span>
+        </div>
+        <div class="raceHud">
+          <div class="racePill"><span class="k">Time</span> <span class="v" id="raceTime">0.0s</span></div>
+          <div class="racePill"><span class="k">Hits</span> <span class="v" id="raceHits">0/5</span></div>
+        </div>
+      </div>
+      <div class="raceHint" id="raceHint">
+        Hãy cứu anh ấy bằng tất cả khả năng của bạn.
+      </div>
+
+      <div class="raceArena" id="raceArena">
+        <div class="raceRoad" id="raceRoad"></div>
+        <div class="raceLaneMask"></div>
+
+        <img class="sprite" id="raceTarget" alt="target" />
+        <img class="sprite" id="raceMe" alt="me" />
+
+        <div class="raceToast" id="raceToast"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip" id="tip">Chạm/click 1 lần nếu trình duyệt chặn tự phát nhạc.</div>
+
+  <script>
+    /* ==============================
+       localStorage + nhạc
+    ============================== */
+    const selectedType = localStorage.getItem("selectedType") || "img";
+    const selectedValue = localStorage.getItem("selectedValue") || "img/ice.png";
+    const selectedTrack = localStorage.getItem("selectedTrack") || "music/1.mp3";
+
+    const bgm = new Audio();
+    bgm.loop = true;
+    bgm.preload = "auto";
+    bgm.volume = 0.05;
+    bgm.src = selectedTrack;
+
+    function tryPlayBgm() {
+      bgm.play().then(() => { document.getElementById("tip").style.display = "none"; }).catch(() => { });
+    }
+    tryPlayBgm();
+    window.addEventListener("pointerdown", tryPlayBgm, { once: true, passive: true });
+    /* ==============================
+   ✅ INTRO: click tim -> vào hồ sơ (Screen1)
+============================== */
+    const $intro = document.getElementById("intro");
+    const $introStartBtn = document.getElementById("introStartBtn");
+
+    // Ẩn screen1 lúc mới tải (để intro nằm trước)
+    document.getElementById("screen1").classList.add("hidden");
+
+    // Khi click vào tim: bật nhạc + mở screen1
+    function startFromIntro() {
+      // cố gắng play nhạc ngay khi user tương tác (đỡ bị chặn)
+      tryPlayBgm();
+
+      $intro.classList.add("hidden");
+      document.getElementById("screen1").classList.remove("hidden");
+
+      // chạy lại hiệu ứng hồ sơ (nếu bạn muốn nó bắt đầu sau intro)
+      try { showProfileAuto(); } catch (e) { }
+    }
+
+    $introStartBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      startFromIntro();
+    });
+
+    // (tuỳ chọn) click ngoài tim cũng bắt đầu
+    // $intro.addEventListener("click", startFromIntro);
+
+
+    /* ==============================
+       SCREEN 1: Hồ sơ tự động xuất hiện
+    ============================== */
+    const profile = {
+      name: "Trần Khánh Ly",
+      age: "23",
+      status: "Độc thân",
+      job: "Bác sĩ cấp cứu",
+      traits: "Cổ quái • Tận tâm • đanh đá",
+      quote: "“Ca trực đêm nào cũng lạnh… trừ khi tim em lỡ đập vì một người.”"
+    };
+
+    const $portraitShell = document.getElementById("portraitShell");
+    const $name = document.getElementById("name");
+    const $quote = document.getElementById("quote");
+    const $item1 = document.getElementById("item1");
+    const $item2 = document.getElementById("item2");
+    const $item3 = document.getElementById("item3");
+    const $item4 = document.getElementById("item4");
+    const $ageVal = document.getElementById("ageVal");
+    const $statusVal = document.getElementById("statusVal");
+    const $jobVal = document.getElementById("jobVal");
+    const $traitVal = document.getElementById("traitVal");
+    const $footerHint = document.getElementById("footerHint");
+
+    let typingTimer = null;
+    function clearType1() { if (typingTimer) clearInterval(typingTimer); typingTimer = null; }
+    function escapeHtml(s) {
+      return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+    }
+
+    function typeInto(el, text, speed = 16) {
+      clearType1();
+      el.innerHTML = "";
+      let i = 0;
+      typingTimer = setInterval(() => {
+        i++;
+        el.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          clearType1();
+          el.innerHTML = escapeHtml(text) + ' <span class="caret"></span>';
+        }
+      }, speed);
+    }
+
+    function showProfileAuto() {
+      setTimeout(() => { $portraitShell.classList.add("show"); $footerHint.textContent = "Đang đọc ảnh…"; }, 200);
+      setTimeout(() => { $name.classList.add("show"); typeInto($name, profile.name, 14); $footerHint.textContent = "Đang ghi tên…"; }, 650);
+      setTimeout(() => { $quote.classList.add("show"); typeInto($quote, profile.quote, 12); $footerHint.textContent = "Ghi chú cá nhân…"; }, 1150);
+      setTimeout(() => { $ageVal.textContent = profile.age; $item1.classList.add("show"); $footerHint.textContent = "Tuổi…"; }, 1850);
+      setTimeout(() => { $statusVal.textContent = profile.status; $item2.classList.add("show"); $footerHint.textContent = "Tình trạng…"; }, 2200);
+      setTimeout(() => { $jobVal.textContent = profile.job; $item3.classList.add("show"); $footerHint.textContent = "Nghề nghiệp…"; }, 2550);
+      setTimeout(() => { $traitVal.textContent = profile.traits; $item4.classList.add("show"); $footerHint.textContent = ""; }, 2900);
+    }
+    showProfileAuto();
+
+    /* ==============================
+       ✅ Fade-swap ảnh
+    ============================== */
+    function fadeSwapImg(imgEl, newSrc, onDone) {
+      if (!imgEl || !newSrc) return;
+      const token = (imgEl.__fadeToken = (imgEl.__fadeToken || 0) + 1);
+
+      imgEl.style.transition = "opacity .35s ease, transform .35s ease";
+      imgEl.style.opacity = "0";
+      imgEl.style.transform = "translateY(6px) scale(1.01)";
+
+      const pre = new Image();
+      pre.onload = () => {
+        if (imgEl.__fadeToken !== token) return;
+        imgEl.src = newSrc;
+
+        requestAnimationFrame(() => {
+          if (imgEl.__fadeToken !== token) return;
+          imgEl.style.transition = "opacity .85s ease, transform .85s ease";
+          imgEl.style.opacity = "1";
+          imgEl.style.transform = "translateY(0) scale(1)";
+          if (typeof onDone === "function") onDone();
+        });
+      };
+      pre.src = newSrc;
+    }
+
+    /* ==============================
+       SCREEN 2: Pages
+    ============================== */
+    const $screen1 = document.getElementById("screen1");
+    const $screen2 = document.getElementById("screen2");
+    const $nightOverlay = document.getElementById("nightOverlay");
+    const $toPage2Btn = document.getElementById("toPage2Btn");
+
+    const $speakerName = document.getElementById("speakerName");
+    const $charBust = document.getElementById("charBust");
+    const $charBustImg = document.getElementById("charBustImg");
+
+    const $sceneShot = document.getElementById("sceneShot");
+    const $sceneShotImg = document.getElementById("sceneShotImg");
+    const $sceneShotHint = document.getElementById("sceneShotHint");
+
+    const $dText = document.getElementById("dText");
+    const $dialogueBox = document.getElementById("dialogueBox");
+    const $dialogueWrap = document.getElementById("dialogueWrap");
+    const $dIndex = document.getElementById("dIndex");
+    const $dFooter = document.getElementById("dFooter");
+
+    const CHAR = {
+      me: { name: "Khánh Ly", bust: "img/kl-1.png" },
+      khanh: { name: "Bác sỹ Khanh", bust: "img/khanh-1.png" },
+      miNhon: { name: "Mi Nhon", bust: "img/mi-nhon1.png" },
+      dung: { name: "Tuấn Dũng", bust: "img/td-1.png" },
+      vang: { name: "Cậu Vàng", bust: "img/vang-1.png" },
+      none: { name: "???", bust: "img/none.png" },
+      vom: { name: "Vòm Cả Đầu", bust: "img/vom-1.png" },
+      xtd: { name: "Xuân Tóc Đỏ", bust: "img/xtd-1.png" },
+      ts: { name: "Phát Thanh Viên", bust: "img/ts-1.png" },
+      khaBanh: { name: "Khá Bảnh", bust: "img/khabanh-1.png" },
+      huan: { name: "Huấn Râu xì", bust: "img/huan-1.png" }
+    };
+
+    /* SFX */
+    const sfxAmb = new Audio();
+    sfxAmb.preload = "auto";
+    sfxAmb.volume = 0.35;
+    function stopSfx() { try { sfxAmb.pause(); sfxAmb.currentTime = 0; } catch (e) { } }
+    function playSfx(src) { stopSfx(); sfxAmb.src = src; sfxAmb.play().catch(() => { }); }
+
+    /* ✅ pages2 */
+    const pages2 = (window.pages2 || [
+      { scene: null, gate: false, lines: [{ who: "system", text: "Thời gian: 2:17 sáng\nĐã đến lúc nghỉ ngơi rồi…" }, { who: "me", bust: "img/kl-1.png", text: "Cuối cùng cũng hết ca.\nMình chỉ muốn về nhà… ngủ một chút thôi." }] },
+      { scene: "img/t1.png", gate: true, lines: [{ who: "system", text: "Woooo— Woooo—\nTiếng còi xe cứu thương xé ngang con phố.", sfx: "sfx/ambulance.mp3" }] },
+      { scene: "img/t2.png", gate: true, lines: [{ who: "system", text: "CẤP CỨU KHẨN!\nBệnh nhân ngừng tim — ETA 2 phút." }] },
+      { scene: null, gate: false, lines: [{ who: "me", bust: "img/kl-1.png", text: "Haizz...\nLại thêm một đêm dài nữa.\nNhưng mạng người là quan trọng nhất.\n\n(Đi thôi!)" }] },
+      { scene: "img/t3.png", gate: true, lines: [{ who: "system", text: "Tại phòng cấp cứu... Ánh đèn bừng sáng.\nBệnh nhân được chuyển lên giường cấp cứu." }] },
+      { scene: null, gate: false, lines: [{ who: "khanh", bust: "img/bsk-1.png", text: "Ly!, chuẩn bị dụng cụ. \n Vào phòng làm hồi sức tim cho bệnh nhân mau!" }] },
+      { scene: null, gate: true, lines: [{ who: "me", bust: "img/kl-2.png", text: "ơ.....\nLà em làm chính á?" }] },
+      { scene: null, gate: false, lines: [{ who: "khanh", bust: "img/bsk-1.png", text: "Chứ còn ai vào đây nữa.\nỞ đây có mỗi em là giỏi chuyên môn về tim mạch mà.\nThôi! Mau đi chuẩn bị đồ đi!" }] },
+      { scene: null, gate: true, lines: [{ who: "me", bust: "img/kl-3.png", text: "Vâng! Em đi chuẩn bị ngay đây." }] },
+      { scene: "img/t3.png", gate: true, lines: [{ who: "system", text: "Khánh Ly bước vào phòng với tâm thế tự tin pha chút mệt mỏi.\nĐột nhiên bước chân cô khựng lại.\nGiọng nói run run..." }] },
+      { scene: "img/t12.png", gate: true, lines: [{ who: "me", bust: "img/klt12.png", text: "Ôi trời....\nGương mặt... Gương mặt này..." }] },
+
+      { scene: null, gate: true, lines: [{ who: "system", text: "6 năm trước.\nKhi tôi mới tốt nghiệp cấp 3" }] },
+      { scene: "img/t14.png", gate: true, lines: [{ who: "system", text: "Đây là ngôi trường tôi theo học.\n Một ngôi trường danh giá.\n Ước mơ của bao người." }] },
+      { scene: "img/t15.png", gate: true, lines: [{ who: "system", text: "Và ngày khai giảng hôm ấy.\n Cũng như bao bạn sinh viên khác tôi dạo bước tới trường với niềm háo hức." }] },
+      { scene: null, gate: true, lines: [{ who: "miNhon", bust: "img/mi-nhon1.png", text: "Ê con lợn béo kia!\n Lại đây chị bảo." }] },
+      { scene: null, gate: true, lines: [{ who: "me", bust: "img/kl-17.png", text: "...\nChị...chị gọi em à?" }] },
+      { scene: null, gate: true, lines: [{ who: "miNhon", bust: "img/mi-nhon1.png", text: "Còn đần thối ra đấy à!\n Mau lại đây." }] },
+      { scene: "img/t19.png", gate: true, lines: [{ who: "miNhon", bust: "img/mi-nhon1.png", text: "Bọn tao cho mày 2 phương án để lựa chọn.\n1 là bị ăn đập.\n2 là mỗi tháng đóng cho bọn tao 5 triệu tiền bảo kê." }] },
+      { scene: null, gate: true, lines: [{ who: "me", bust: "img/kl-20.png", text: "Nhưng...em không có nhiều tiền thế." }] },
+      { scene: null, gate: true, lines: [{ who: "miNhon", bust: "img/mi-nhon1.png", text: "Vậy là mày đã chọn phương án 1 ?\n Vậy thì bọn tao sẽ thành toàn cho mày." }] },
+      { scene: null, gate: true, lines: [{ who: "system", text: "và cũng là ngày hôm đó.\n Ngày mà tôi được gặp người trong lòng mình." }] },
+
+      {
+        scene: "img/t23.png", gate: true,
+        lines: [
+          { who: "dung", bust: "img/td-1.png", text: "Này!\n Lũ rác rưởi.\n Bắt nạt người yếu thế là bản năng của chúng mày à?" },
+          { who: "vang", bust: "img/vang-1.png", text: "Mày là thằng nào?\n Thích gây sự chú ý à?" }
+        ]
+      },
+      { scene: null, gate: true, lines: [{ who: "dung", bust: "img/td-1.png", text: "Tao chỉ là 1 sinh viên bình thường thôi!\n Nhưng thấy được sự đê hèn của tụi mày thì tao không chịu được.\n Giờ thì đứa nào muốn lên trước?" }] },
+      { scene: null, gate: true, lines: [{ who: "system", text: "Anh ấy là Nguyễn Tuấn Dũng, sinh viên năm 2 của trường.\n Khoảnh khắc này tôi thấy anh ấy thực sự rất ngầu.\n Cho đến khi..." }] },
+      { scene: "img/t27.png", gate: true, lines: [{ who: "system", text: "..." }] },
+
+      {
+        scene: "img/t28.png", gate: true,
+        lines: [
+          { who: "vang", bust: "img/vang-1.png", text: "haha sao rồi sao rồi?\n Mới ăn có vài đấm mà đã thành người câm rồi à?\n Cuộc vui mới chỉ bắt đầu thôi nhóc!" },
+          { who: "miNhon", bust: "img/mi-nhon1.png", text: "Còn đứng đấy nói nhiều làm gì.\n Bẻ răng nó cho tao." }
+        ]
+      },
+      { scene: null, gate: true, lines: [{ who: "none", bust: "img/none.png", text: "Dừng tay!!!\n Bảo vệ đến rồi!" }] },
+
+      {
+        scene: "img/t31.png", gate: true,
+        lines: [
+          { who: "vom", bust: "img/vom-1.png", text: "Bọn kia!\n Mau dừng tay lại!" },
+          { who: "xtd", bust: "img/xtd-1.png", text: "Đại...Đại...Đại ca!\n Bảo vệ!" },
+          { who: "vang", bust: "img/vang-1.png", text: "Tao không mù.\n Hôm nay mày gặp may đấy thằng thư sinh kia.\n Anh em! Rút!" }
+        ]
+      },
+
+      {
+        scene: "img/t32.png", gate: true,
+        lines: [
+          { who: "dung", bust: "img/dung-t32.png", text: "Mày đây rồi Vòm!\n Tao bảo mày đi gọi bảo vệ chứ có bảo mày đi gọi xe tang đâu.\n Sao mà đi lâu thế." },
+          { who: "vom", bust: "img/vom-t32.png", text: "Tao Bảo mày ở đây câu giờ.\n Chứ có bảo mày thách thức chúng nó đâu." },
+          { who: "dung", bust: "img/dung-t32.png", text: "Hehe..." }
+        ]
+      },
+
+      {
+        scene: null, gate: true,
+        lines: [
+          { who: "dung", bust: "img/dung-t32.png", text: "này em gái!\n Em tên gì?" },
+          { who: "me", bust: "img/kl-t32.png", text: "Em...Em tên Ly.\n Trần Khánh Ly." },
+          { who: "dung", bust: "img/dung-t32.png", text: "Còn anh là Dũng, trên em 1 khoá nhé." },
+          { who: "me", bust: "img/kl-t32.png", text: "Em cảm ơn anh vì đã đứng ra giúp đỡ em ạ!\n Anh bị thương không nhẹ đâu phải cần được chữa trị." }
+        ]
+      },
+
+      {
+        scene: null, gate: true,
+        lines: [
+          { who: "system", text: "Và rồi tôi kéo anh ấy vào phòng y tế của trường để chữa trị." },
+          { who: "system", text: "Và sau ngày hôm đó...\n Tôi và anh vẫn thường hay gặp nhau, trò chuyện, đi chơi cùng nhau." },
+          { who: "system", text: "Tôi chợt nhận ra rằng tôi đã thích anh ấy từ lúc nào không biết." }
+        ]
+      },
+
+      {
+        scene: "img/t44.png", gate: true,
+        lines: [
+          { who: "system", text: "Rồi Bỗng 1 ngày...\n Anh ấy biến mất không 1 lí do." },
+          { who: "system", text: "Tôi Đã cố gắng tìm kiếm bằng đủ mọi cách...\n Nhưng vẫn không có 1 chút tung tích gì..." }
+        ]
+      },
+
+      { scene: null, gate: true, lines: [{ who: "system", text: "Trở về thực tại..." }] },
+
+      {
+        scene: null, gate: false,
+        lines: [
+          { who: "khanh", bust: "img/bsk-1.png", text: "Ly!, sao đứng ngây ra thế!\n Mau hồi sức tim cho bệnh nhân đi" },
+          { who: "me", bust: "img/kl-3.png", hook: "CPR_START", text: "V...Vâng..." }
+        ]
+      },
+
+      /* FAIL (buttonOnly) */
+      {
+        scene: "img/t49.png", gate: false,
+        lines: [{
+          who: "ts",
+          bust: "img/ts-1.png",
+          hook: "CPR_FAIL",
+          nextMode: "buttonOnly",
+          text: "Tin nóng trong ngày:\nSự bất cẩn của bác sỹ TKL khiến 1 bệnh nhân không qua khỏi.\n Cụ thể là vào ngày........"
+        }]
+      },
+
+      { scene: null, gate: false, lines: [{ who: "system", text: "Vày Ngày sau....." }] },
+
+      /* RELOAD */
+      {
+        scene: "img/t51.png", gate: false,
+        lines: [{ who: "ts", bust: "img/ts-1.png", text: "Tin nóng trong ngày:\nPhát hiện thi thể người phụ nữ trong nhà riêng.\n Nạn nhân được xác định là chị TKL (bác sĩ tim mạch).\n Nguyên nhân ban đầu được cho là uống thuốc tự vẫn." }]
+      },
+      {
+        scene: "img/tov.png", gate: false,
+        lines: [
+          { who: "system", text: "Em đã hẹo rồi!\n Câu chuyện kết thúc tại đây." },
+          { who: "system", hook: "CPR_RELOAD", text: "Hãy quay lại thời gian và sửa chữa lại sai lầm của mình đi nhé..." }
+        ]
+      },
+
+      /* SUCCESS */
+      {
+        scene: "img/t54.png", gate: false, lines: [
+          { who: "me", bust: "img/kl-3.png", hook: "CPR_SUCCESS", text: "Sống rồi...Sống rồi!\n Nhịp tim của anh ấy đã đập lại bình thường rồi." },
+          { who: "khanh", bust: "img/bsk-1.png", text: "Em làm tốt lắm!\n Giờ thì về nghỉ ngơi đi.\n Những việc còn lại để mọi người lo." }
+        ]
+      },
+
+      { scene: null, gate: false, lines: [{ who: "system", text: "Ngày hôm sau..." }] },
+
+      { scene: null, gate: false, lines: [{ who: "khanh", bust: "img/bsk-1.png", text: "Em hỏi bệnh nhân hôm qua à.\n Cậu ta được chuyển tới phòng hồi sức rồi" },] },
+
+      { scene: "img/t55.png", gate: true, lines: [{ who: "system", text: "Theo chỉ dẫn của Bác sĩ Khanh.\n Ly từ từ bước lên phòng hồi sức." }] },
+
+      { scene: null, gate: true, lines: [{ who: "dung", bust: "img/dung-t56.png", text: "Khụ khụ..\n Nước...Nước..." },] },
+
+      /* ✅ CHOICES */
+      {
+        scene: null, gate: false,
+        lines: [{
+          who: "me",
+          bust: "img/kl-t57.png",
+          hook: "CHOICE_Q",
+          nextMode: "choices",
+          text: "Ý anh ấy là gì nhỉ?",
+          choices: [
+            { label: "nước ấm", gotoHook: "CHOICE_A1" },
+            { label: "nước tưới cây", gotoHook: "CHOICE_A2" },
+            { label: "cocacola", gotoHook: "CHOICE_A3" }
+          ]
+        }]
+      },
+
+      /* Branch A1 */
+      {
+        scene: "img/t58.png", gate: false,
+        lines: [
+          { who: "me", bust: "img/kl-3.png", hook: "CHOICE_A1", text: "Đây nước của anh đây." },
+          { who: "dung", bust: "img/dung-ts.png", text: "Cảm ơn bác sĩ", hook: "CHOICE_END" }
+        ]
+      },
+
+      /* Branch A2 */
+      {
+        scene: "img/t59.png", gate: false,
+        lines: [
+          { who: "me", bust: "img/kl-3.png", hook: "CHOICE_A2", text: "Đây nước của anh đây." },
+          { who: "dung", bust: "img/dung-hc.png", text: "Nước gì có vị lạ vậy bắc sĩ?" },
+          { who: "me", bust: "img/kl-3.png", text: "Là nước tưới cây..." },
+          { who: "dung", bust: "img/dung-nc.png", text: "Phụttttt\n Cô...cô định giết người à.\n tôi cần nước để uống mà." },
+          { who: "me", bust: "img/kl-xl.png", text: "Em xin lỗi.\n Em đi lấy nước liền đây ạ." },
+          { who: "dung", bust: "img/dung-ts.png", text: "Cảm ơn bác sĩ.", hook: "CHOICE_END" }
+        ]
+      },
+
+      /* Branch A3 */
+      {
+        scene: "img/t60.png", gate: false,
+        lines: [
+          { who: "me", bust: "img/kl-3.png", hook: "CHOICE_A3", text: "Đây nước của anh đây." },
+          { who: "dung", bust: "img/dung-hc.png", text: "Nước gì đen ngòm thế này?" },
+          { who: "me", bust: "img/kl-3.png", text: "Đó là cocacola." },
+          { who: "dung", bust: "img/dung-ts.png", text: "Tôi cần nước để uống mà bác sĩ." },
+          { who: "me", bust: "img/kl-xl.png", text: "Em xin lỗi.\n Em đi lấy nước liền đây ạ." },
+          { who: "dung", bust: "img/dung-ts.png", text: "Cảm ơn bác sĩ.", hook: "CHOICE_END" }
+        ]
+      },
+
+      /* Continue after choice */
+      {
+        scene: "img/t61.png", gate: false,
+        lines: [
+          { who: "me", bust: "img/kl-then.png", hook: "AFTER_CHOICE_CONTINUE", text: "Anh...\nAnh còn nhớ em là ai không?" },
+          { who: "dung", bust: "img/dung-ts.png", text: "Nhớ chứ...\n Cô là bác sĩ hôm qua đã cứu tôi." },
+          { who: "system", text: "Tại sao chứ...\n Không lẽ anh ấy quên mình rồi\n Hay là chưa từng nhớ..." },
+        ]
+      },
+
+      {
+        scene: "img/t62.png", gate: false,
+        lines: [
+          { who: "system", text: "Rầm... Rầm..." },
+          { who: "khaBanh", bust: "img/khabanh-1.png", text: "Thằng Dũng đâu?\n Anh Năm muốn mời mày uống tách trà.\n Mau theo bọn tao về." },
+          { who: "dung", bust: "img/dung-t62.png", text: "Nếu như tao từ chối thì sao?" },
+          { who: "khaBanh", bust: "img/khabanh-1.png", text: "Vậy thì mày phải bỏ cái mạng lại ở đây." },
+          { who: "huan", bust: "img/huan-1.png", text: "Ơ...Không được...Đại ca...\n Anh Năm dặn là phải bắt sống nó về." },
+          { who: "khaBanh", bust: "img/khabanh-1.png", text: "Tao biết rồi!\n Nếu như hôm nay mày không theo bọn tao về thì những người ở đây sẽ phải chết." },
+          { who: "dung", bust: "img/dung-t62.png", text: "...\n Được thôi tao sẽ đi với chúng mày." },
+        ]
+      },
+
+      {
+        scene: null, gate: false,
+        lines: [
+          { who: "me", bust: "img/kl-t63.png", text: "không...không được.\n Không ai được bắt anh ấy đi cả.\n Mấy người có tin tôi báo cảnh sát không?" },
+          { who: "khaBanh", bust: "img/khabanh-1.png", text: "Con nhỏ này là ai vậy?\n Mày muốn báo cảnh sát thì cứ báo đi.\n Cảnh sát sẽ không bắt bọn tao với tội danh mời người khác 1 tách trà chứ?" },
+          { who: "dung", bust: "img/dung-ts.png", text: ".....\n Bác sĩ Ly...cảm ơn cô nhé!\n Nhưng bây giờ tôi sẽ đi với bọn chúng." },
+          { who: "me", bust: "img/klt12.png", text: ".....Nhưng mà...Anh..." },
+          { who: "dung", bust: "img/dung-ts.png", text: "Bác sĩ yên tâm bọn chúng không dám làm gì tôi đâu." },
+        ]
+      },
+
+      { scene: null, gate: false, lines: [{ who: "system", text: "....." },] },
+
+      {
+        scene: "img/t63.png", gate: false,
+        lines: [
+          { who: "vom", bust: "img/vom-t63.png", text: "Dũng.....Mày đâu rồi!\n Bác sĩ....Bệnh nhân ở phòng này đâu rồi?" },
+          { who: "me", bust: "img/kl-t63.png", text: "Một đám người vừa mới dẫn anh ấy đi rồi." },
+          { who: "vom", bust: "img/vom-t63.png", text: "Shitttt...\n Bọn chúng nhanh hơn tôi 1 bước rồi.\n Tôi phải đi cứu nó nhanh thôi" },
+          { who: "me", bust: "img/klt12.png", text: "Anh...Vòm...\n Anh có thể dẫn em cùng đi được không?" },
+          { who: "vom", bust: "img/vom-t63.png", text: "Không được.\n Chỗ đó rất là nguy hiểm.\n Cô là phụ nữ chân yếu tay mềm không thể vào chỗ đó được." },
+          { who: "me", bust: "img/kl-t63.png", text: "Anh yên tâm. Em tự lo được cho bản thân, không làm vướng chân anh đâu.\n Với lại nếu anh ấy có mệnh hệ gì em cũng không thiết sống nữa..." },
+          { who: "vom", bust: "img/vom-t70.png", text: "...hmmm... thôi được rồi.\n Vậy chúng ta mau đi thôi." },
+        ]
+      },
+
+      {
+        scene: "img/t64.png", gate: false,
+        lines: [
+          { who: "me", bust: "img/kl-t63.png", text: "...Anh có thể cho em biết chuyện gì đang xảy ra không?\n Tại sao anh ấy lại bị bọn người kia bắt đi." },
+          { who: "vom", bust: "img/vom-t70.png", text: "...Thực ra chuyện là.\n Dũng nắm dữ trong tay nhiều bằng chứng phạm tội của ông trùm mafia Năm Cam.\n Nên cậu ta bị truy sát." },
+          { who: "vom", bust: "img/vom-t70.png", text: "Cậu ta biến mất và cắt liên lạc với em cũng là vì muốn bảo vệ em.\n Không muốn em gặp nguy hiểm." },
+          { who: "me", bust: "img/klt12.png", text: "Trời ơi!...Thật sao..." },
+          { who: "vom", bust: "img/vom-t70.png", text: "Hôm qua cậu ấy đã thu thập được tất cả bằng chứng của tên trùm rồi.\n Đang định xong vụ này thì anh ấy sẽ đến nói rõ sự thật cho em." },
+          { who: "vom", bust: "img/vom-t70.png", text: "Tên trùm biết được thông tin nên hôm qua cậu ta mới bị truy sát." },
+          { who: "me", bust: "img/klt12.png", text: "...Anh à...Anh không được chết đâu đấy...." },
+        ]
+      },
+
+      {
+        scene: "img/t65.png", gate: false,
+        lines: [
+          { who: "system", text: "...Pằng....Pằng..." },
+          { who: "vom", bust: "img/vom-t71.png", text: "...AAAA....\n Chết tiệt... Bọn khốn có súng.\n Em biết lái xe không?" },
+          { who: "me", bust: "img/klt12.png", text: "...Em... Biết chút chút." },
+          { who: "vom", bust: "img/vom-t71.png", text: "Vậy em đổi chỗ cho anh.\n Mau đuổi theo chiếc xe màu đỏ kia nhé Dũng đang trong đó." },
+          { who: "vom", bust: "img/vom-t72.png", text: "Để anh ngăn chặn chiếc xe đó." },
+
+          /* ✅ HOOK: bắt đầu mini game đua xe */
+          { who: "system", hook: "RACE_START", text: "Cuộc truy đuổi bắt đầu!\n Hãy dùng phím di chuyển trên bàn phím để di chuyển xe.\n Mục tiêu là đuổi và hạ chiếc xe màu đỏ." }
+        ]
+      },
+
+
+      /* ✅ THẮNG: sẽ bấm tiếp để CONTINUE */
+      {
+        scene: null, gate: false,
+        lines: [{
+          who: "system",
+          hook: "RACE_WIN_DIALOG",
+          text: "Đã thành công hạ được chiếc xe đỏ."
+        }]
+      },
+
+      /* ✅ THUA: sẽ bấm tiếp để REPLAY mini game */
+      {
+        scene: "img/ts-car.png", gate: false,
+        lines: [{
+          who: "ts",
+          bust: "img/ts-1.png",
+          hook: "RACE_LOSE_DIALOG",
+          nextMode: "buttonOnly",
+          text: "Tin nóng trong ngày.\n Một chiếc đã mất lái gây tai nạn trên đường khiến 2 người thiệt mạng.\n Cụ thể là vào ngày..."
+        },]
+      },
+
+      /* ✅ (Story tiếp tục sau khi thắng) */
+      {
+        scene: null, gate: false,
+        lines: [
+          { who: "system", hook: "AFTER_RACE_WIN_CONTINUE", text: "Chiếc xe đỏ loạng choạng...\n" },
+          { who: "vom", bust: "img/vom-t63.png", text: "Anh bắn chúng lốp xe rồi!\n làm tốt lắm Khánh Ly.\n Em đúng quái xế" },
+          { who: "vom", bust: "img/vom-t63.png", text: "chúng ta mau xuống cứu cậu ấy thôi!" },
+        ]
+      },
+
+      {
+        scene: "img/ts-trum.png", gate: false,
+        lines: [
+          { who: "ts", text: "tin nóng trong ngày.\n Ông trùm đất cảng Nam Cam cùng đồng bọn.\n Đã bị bắt giữ cùng với nhiều bằng chứng phạm tội của mình." },
+        ]
+      },
+
+      {
+        scene: null, gate: false,
+        lines: [
+          { who: "system", text: "Câu chuyện đến đây là kết thúc.\n Lưu ý: nội dung câu truyện chỉ là hư cấu nhằm mục đích giải trí và không có thật." },
+        ]
+      },
+      {
+        scene: "img/end.jpg", gate: false,
+        lines: [
+          { who: "dung", bust: "img/dung-tim.png", text: "Chúc Khánh Ly của anh một mùa noel 2025 thật vui vẻ nhé!" },
+        ]
+      },
+    ]);
+
+    let pageIndex = 0;
+    let lineIndex = 0;
+    let phase = "dialogue"; // gate | dialogue
+    let isTyping = false;
+    let t = null;
+    let full = "";
+
+    function clearType2() { if (t) clearInterval(t); t = null; isTyping = false; }
+    function typeLine(text, speed = 28) {
+      clearType2();
+      isTyping = true;
+      full = text;
+      $dText.textContent = "";
+      let i = 0;
+      t = setInterval(() => {
+        i++;
+        $dText.textContent = full.slice(0, i);
+        if (i >= full.length) {
+          clearType2();
+          $dText.innerHTML = escapeHtml(full).replaceAll("\n", "<br>") + ' <span class="caret"></span>';
+        }
+      }, speed);
+    }
+
+    function setSpeakerUI(line) {
+      if (line.who === "system") {
+        $speakerName.textContent = "";
+        $charBust.classList.remove("show");
+        return;
+      }
+      const ch = CHAR[line.who];
+      if (ch) {
+        $speakerName.textContent = ch.name + ":";
+        const nextSrc = line.bust || ch.bust;
+        $charBust.classList.add("show");
+        fadeSwapImg($charBustImg, nextSrc);
+        return;
+      }
+      $speakerName.textContent = "";
+      $charBust.classList.remove("show");
+    }
+
+    function getGlobalLineNumber(pIdx, lIdx) {
+      let count = 0;
+      for (let i = 0; i < pIdx; i++) count += (pages2[i]?.lines?.length || 0);
+      return count + lIdx + 1;
+    }
+    function updateIndexBadge() { $dIndex.textContent = String(getGlobalLineNumber(pageIndex, lineIndex)); }
+
+    function hideScene() {
+      $sceneShot.classList.remove("show");
+      $sceneShot.classList.remove("active");
+      $sceneShotHint.textContent = "";
+    }
+    let pendingSceneToken = 0;
+
+    function showScene(src) {
+      const token = ++pendingSceneToken;
+
+      $sceneShot.classList.remove("show");
+      $sceneShot.classList.remove("active");
+
+      const BIG_SCENES = ["t27.png", "t44.png"];
+      if (BIG_SCENES.some(name => src.includes(name))) $sceneShot.classList.add("big27");
+      else $sceneShot.classList.remove("big27");
+
+      const img = new Image();
+      img.onload = () => {
+        if (token !== pendingSceneToken) return;
+        $sceneShot.classList.add("active");
+        fadeSwapImg($sceneShotImg, src, () => {
+          requestAnimationFrame(() => {
+            if (token !== pendingSceneToken) return;
+            $sceneShot.classList.add("show");
+          });
+        });
+      };
+      img.src = src;
+    }
+
+    function renderFooterForLine(line) {
+      $dFooter.innerHTML = "";
+      $dFooter.classList.remove("choicesRow");
+
+      if (line?.nextMode === "choices" && Array.isArray(line.choices)) {
+        $dFooter.classList.add("choicesRow");
+        line.choices.forEach((c, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choiceBtn";
+          btn.textContent = c.label || `Lựa chọn ${idx + 1}`;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (isTyping) return;
+            if (c.gotoHook) {
+              const target = findHookGlobalLine(c.gotoHook);
+              if (target) jumpToGlobalLine(target);
+            }
+          });
+          $dFooter.appendChild(btn);
+        });
+        return;
+      }
+
+      const btnNext = document.createElement("button");
+      btnNext.className = "dBtn";
+      btnNext.id = "dNext";
+      btnNext.type = "button";
+      btnNext.textContent = "Tiếp ▶";
+      btnNext.addEventListener("click", (e) => { e.stopPropagation(); next(); });
+      $dFooter.appendChild(btnNext);
+    }
+
+    function renderPage() {
+      const page = pages2[pageIndex];
+      lineIndex = 0;
+      stopSfx();
+
+      if (page?.scene) showScene(page.scene);
+      else hideScene();
+
+      if (page?.gate && page?.scene) {
+        phase = "gate";
+        $sceneShotHint.textContent = "";
+        $dialogueBox.classList.add("hiddenBox");
+        $speakerName.textContent = "";
+        $charBust.classList.remove("show");
+      } else {
+        phase = "dialogue";
+        $sceneShotHint.textContent = "";
+        $dialogueBox.classList.remove("hiddenBox");
+        renderLine();
+      }
+    }
+
+    function renderLine() {
+      updateIndexBadge();
+      const page = pages2[pageIndex];
+      const line = page.lines[lineIndex];
+      setSpeakerUI(line);
+      renderFooterForLine(line);
+      typeLine(line.text, 28);
+      if (line.sfx) playSfx(line.sfx); else stopSfx();
+    }
+
+    function goToPage2() {
+      $screen1.classList.add("hidden");
+      $screen2.classList.add("on");
+      $nightOverlay.classList.add("on");
+      pageIndex = 0;
+      lineIndex = 0;
+      renderPage();
+    }
+    $toPage2Btn.addEventListener("click", goToPage2);
+
+    function findHookGlobalLine(hookName) {
+      let count = 0;
+      for (let p = 0; p < pages2.length; p++) {
+        const lines = pages2[p]?.lines || [];
+        for (let l = 0; l < lines.length; l++) {
+          if (lines[l]?.hook === hookName) return count + l + 1;
+        }
+        count += lines.length;
+      }
+      return null;
+    }
+
+    function getCurrentGlobalLine() {
+      return getGlobalLineNumber(pageIndex, lineIndex);
+    }
+
+    function isButtonOnlyLine() {
+      const page = pages2[pageIndex];
+      const line = page?.lines?.[lineIndex];
+      return (line?.nextMode === "buttonOnly" || line?.nextMode === "choices");
+    }
+
+    const CPR_START_LINE = findHookGlobalLine("CPR_START");
+    const CPR_FAIL_LINE = findHookGlobalLine("CPR_FAIL");
+    const CPR_RELOAD_LINE = findHookGlobalLine("CPR_RELOAD");
+    const CPR_SUCCESS_LINE = findHookGlobalLine("CPR_SUCCESS");
+
+    const RACE_START_LINE = findHookGlobalLine("RACE_START");
+    const RACE_WIN_DIALOG_LINE = findHookGlobalLine("RACE_WIN_DIALOG");
+    const RACE_LOSE_DIALOG_LINE = findHookGlobalLine("RACE_LOSE_DIALOG");
+    const AFTER_RACE_WIN_CONTINUE_LINE = findHookGlobalLine("AFTER_RACE_WIN_CONTINUE");
+
+    function nextCore() {
+      if (phase === "gate") {
+        phase = "dialogue";
+        $sceneShotHint.textContent = "";
+        $dialogueBox.classList.remove("hiddenBox");
+        renderLine();
+        return;
+      }
+
+      if (isTyping) {
+        clearType2();
+        $dText.innerHTML = escapeHtml(full).replaceAll("\n", "<br>") + ' <span class="caret"></span>';
+        isTyping = false;
+
+        const g = getCurrentGlobalLine();
+        if (CPR_START_LINE && g === CPR_START_LINE && !cprSolved && !cprActive) { openCprGame(); return; }
+        if (CPR_RELOAD_LINE && g === CPR_RELOAD_LINE && !cprActive) { openCprGame(); return; }
+        if (RACE_START_LINE && g === RACE_START_LINE && !raceActive) { openRaceGame(); return; }
+
+        return;
+      }
+
+      const page = pages2[pageIndex];
+      if (lineIndex < page.lines.length - 1) { lineIndex++; renderLine(); return; }
+
+      const currentLine = page?.lines?.[lineIndex];
+      if (currentLine?.hook === "CHOICE_END") {
+        const target = findHookGlobalLine("AFTER_CHOICE_CONTINUE");
+        if (target) { jumpToGlobalLine(target); return; }
+      }
+
+      if (pageIndex < pages2.length - 1) { pageIndex++; renderPage(); return; }
+
+      stopSfx();
+      $speakerName.textContent = "";
+      $charBust.classList.remove("show");
+      $dialogueBox.classList.add("hiddenBox");   // ẩn hẳn hộp thoại
+      hideScene();                               // (tuỳ chọn) ẩn luôn ảnh scene
+      return;
+
+    }
+
+    /* ✅ CHÌA KHOÁ: xử lý riêng cho đoạn thua/thắng */
+    function handleRaceDialogueFlow() {
+      const g = getCurrentGlobalLine();
+
+      // THUA: đang ở đoạn RACE_LOSE_DIALOG -> bấm tiếp để chơi lại race
+      if (RACE_LOSE_DIALOG_LINE && g === RACE_LOSE_DIALOG_LINE) {
+        // chơi lại mini game
+        openRaceGame(true);
+        return true;
+      }
+
+      // THẮNG: đang ở đoạn RACE_WIN_DIALOG -> bấm tiếp để tiếp tục story
+      if (RACE_WIN_DIALOG_LINE && g === RACE_WIN_DIALOG_LINE) {
+        // nhảy tới phần story sau thắng (nếu có)
+        if (AFTER_RACE_WIN_CONTINUE_LINE) {
+          jumpToGlobalLine(AFTER_RACE_WIN_CONTINUE_LINE);
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function next() {
+      if (cprActive) return;
+      if (raceActive) return;
+
+      const globalN = getCurrentGlobalLine();
+
+      if (CPR_RELOAD_LINE && globalN === CPR_RELOAD_LINE && !isTyping) { openCprGame(); return; }
+      if (CPR_START_LINE && globalN === CPR_START_LINE && !isTyping && !cprSolved) { openCprGame(); return; }
+
+      if (RACE_START_LINE && globalN === RACE_START_LINE && !isTyping && !raceActive) { openRaceGame(); return; }
+
+      // ✅ QUAN TRỌNG: cho phép nút "Tiếp" ở trang thua/thắng xử lý
+      if (!isTyping) {
+        if (handleRaceDialogueFlow()) return;
+      }
+
+      nextCore();
+    }
+
+
+    $dialogueBox.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "dNext") return;
+      if (isButtonOnlyLine()) return;
+      next();
+    });
+
+    window.addEventListener("pointerdown", (e) => {
+      if (!$screen2.classList.contains("on")) return;
+      if (isButtonOnlyLine()) return;
+      if (raceActive) return;
+      if (e.target.closest && e.target.closest("#dialogueWrap")) return;
+      next();
+    }, { passive: true });
+
+    window.addEventListener("keydown", (e) => {
+      if ($screen2.classList.contains("on")) {
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          if (isButtonOnlyLine()) return;
+          if (raceActive) return;
+          next();
+        }
+      }
+    });
+
+    /* ==============================
+       rain engine
+    ============================== */
+    function createRain(canvas) {
+      const ctx = canvas.getContext("2d");
+      let mode = "img";
+      let emoji = "❄️";
+      let imgEl = null;
+      let imgReady = false;
+      let parts = [];
+      let started = false;
+
+      function resize() {
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        canvas.width = Math.floor(innerWidth * dpr);
+        canvas.height = Math.floor(innerHeight * dpr);
+        canvas.style.width = innerWidth + "px";
+        canvas.style.height = innerHeight + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const rand = (a, b) => Math.random() * (b - a) + a;
+
+      function loadImage(src) {
+        imgReady = false;
+        imgEl = new Image();
+        imgEl.onload = () => { imgReady = true; };
+        imgEl.src = src;
+      }
+
+      function spawn() {
+        if (parts.length > 90) return;
+        const giant = Math.random() < 0.06;
+
+        parts.push({
+          x: rand(0, innerWidth),
+          y: rand(-120, -10),
+          vy: giant ? rand(55, 105) : rand(40, 90),
+          vx: rand(-6, 6),
+          r: rand(-Math.PI, Math.PI),
+          vr: giant ? rand(-0.22, 0.22) : rand(-0.35, 0.35),
+          s: giant ? rand(48, 90) : rand(14, 24),
+          a: giant ? rand(0.85, 1.0) : rand(0.65, 0.95),
+          wob: rand(0.8, 1.8),
+          giant
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        if (Math.random() < 0.035) spawn();
+
+        for (const p of parts) {
+          p.y += p.vy * 0.016;
+          p.x += p.vx * 0.016 + Math.sin((p.y * 0.02) + p.wob) * 0.35;
+          p.r += p.vr * 0.016;
+
+          ctx.save();
+          ctx.globalAlpha = p.a;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          if (mode === "img") {
+            if (imgEl && imgReady) {
+              const size = p.giant ? (p.s + 40) : (p.s + 10);
+              ctx.drawImage(imgEl, -size / 2, -size / 2, size, size);
+            }
+          } else {
+            const fontSize = p.giant ? (p.s + 18) : p.s;
+            ctx.font = `${fontSize}px system-ui, Apple Color Emoji, Segoe UI Emoji`;
+            ctx.fillText(emoji, 0, 0);
+          }
+          ctx.restore();
+        }
+
+        parts = parts.filter(p => p.y < innerHeight + 120 && p.x > -220 && p.x < innerWidth + 220);
+        requestAnimationFrame(loop);
+      }
+
+      function setIconEmoji(e) { mode = "emoji"; emoji = e; imgEl = null; imgReady = false; }
+      function setIconImage(src) { mode = "img"; emoji = ""; loadImage(src); }
+
+      function start() {
+        if (started) return;
+        started = true;
+        for (let i = 0; i < 18; i++) spawn();
+        requestAnimationFrame(loop);
+      }
+      function reset() { parts = []; for (let i = 0; i < 18; i++) spawn(); }
+
+      return { setIconEmoji, setIconImage, start, reset };
+    }
+
+    const engine = createRain(document.getElementById("c"));
+    if (selectedType === "img") engine.setIconImage(selectedValue);
+    else engine.setIconEmoji(selectedValue);
+    engine.reset();
+    engine.start();
+
+    /* ==============================
+       MINI GAME: CPR (GIỮ NGUYÊN)
+    ============================== */
+    const $cprWrap = document.getElementById("cprWrap");
+    const $ecgCanvas = document.getElementById("ecgCanvas");
+    const $heartBtn = document.getElementById("heartBtn");
+    const $cprStat = document.getElementById("cprStat");
+    const $cprTimer = document.getElementById("cprTimer");
+    const $cprHint = document.getElementById("cprHint");
+    const $bpmVal = document.getElementById("bpmVal");
+    const $strikeVal = document.getElementById("strikeVal");
+
+    let cprActive = false;
+    let cprSolved = false;
+
+    function openCprGame() {
+      if (cprActive) return;
+      cprActive = true;
+
+      const btn = document.getElementById("dNext");
+      if (btn) { btn.disabled = true; btn.style.opacity = "0.6"; }
+
+      $cprWrap.classList.remove("hidden");
+      $cprWrap.setAttribute("aria-hidden", "false");
+      CPR.start();
+    }
+
+    function closeCprGame() {
+      $cprWrap.classList.add("hidden");
+      $cprWrap.setAttribute("aria-hidden", "true");
+      cprActive = false;
+
+      const btn = document.getElementById("dNext");
+      if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
+    }
+
+    function jumpToGlobalLine(targetGlobal) {
+      let count = 0;
+      for (let p = 0; p < pages2.length; p++) {
+        const len = pages2[p]?.lines?.length || 0;
+        if (targetGlobal <= count + len) {
+          pageIndex = p;
+          lineIndex = targetGlobal - count - 1;
+
+          const page = pages2[pageIndex];
+          if (page.scene) showScene(page.scene);
+          else hideScene();
+
+          phase = "dialogue";
+          $dialogueBox.classList.remove("hiddenBox");
+          renderLine();
+          return true;
+        }
+        count += len;
+      }
+      return false;
+    }
+
+    function makeWarn() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      let unlocked = false;
+
+      function unlock() {
+        if (unlocked) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        o.connect(g).connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.02);
+        unlocked = true;
+      }
+
+      function playBad() {
+        if (ctx.state === "suspended") ctx.resume().catch(() => { });
+        const t0 = ctx.currentTime;
+
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+
+        o.type = "square";
+        o.frequency.setValueAtTime(220, t0);
+
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.10);
+
+        o.connect(g).connect(ctx.destination);
+        o.start(t0);
+        o.stop(t0 + 0.12);
+      }
+
+      return { unlock, playBad };
+    }
+    const WARN = makeWarn();
+
+    const CPR = (() => {
+      const ctx = $ecgCanvas.getContext("2d");
+      let raf = null;
+
+      let w = $ecgCanvas.width;
+      let h = $ecgCanvas.height;
+      let mid = Math.floor(h * 0.56);
+
+      const speed = 2.6;
+      const buffer = new Float32Array(w).fill(0);
+      let spikeEnergy = 0;
+
+      const TARGET_BPM = 75;
+      const IDEAL_DT = 60000 / TARGET_BPM;
+
+      const TIME_LIMIT = 25;
+      const GOAL_BEATS = 12;
+      const FAIL_STRIKES = 5;
+
+      const GOOD_TOL = 150;
+      const OK_TOL = 240;
+
+      let timeLeft = TIME_LIMIT;
+      let beatsGood = 0;
+      let strikes = 0;
+
+      let timerId = null;
+      let timerStarted = false;
+      let lastTapMs = 0;
+      let avgDt = IDEAL_DT;
+
+      function reset() {
+        buffer.fill(0);
+        spikeEnergy = 0;
+        beatsGood = 0;
+        strikes = 0;
+        timeLeft = TIME_LIMIT;
+        lastTapMs = 0;
+        avgDt = IDEAL_DT;
+
+        timerStarted = false;
+        clearInterval(timerId);
+        timerId = null;
+
+        $bpmVal.textContent = String(TARGET_BPM);
+        $cprStat.textContent = `${beatsGood}/${GOAL_BEATS}`;
+        $strikeVal.textContent = `${strikes}/${FAIL_STRIKES}`;
+        $cprTimer.textContent = `${timeLeft}s`;
+        $cprHint.textContent = "Bấm nhịp đều tay. Lệch nhịp sẽ bị nhắc nhở và tính strike.";
+      }
+
+      function startTimer() {
+        if (timerStarted) return;
+        timerStarted = true;
+
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          if (!cprActive) return;
+          timeLeft--;
+          $cprTimer.textContent = `${timeLeft}s`;
+          if (timeLeft <= 0) fail("Hết thời gian! Nhịp vẫn chưa ổn định.");
+        }, 1000);
+      }
+
+      function start() {
+        reset();
+        WARN.unlock();
+        cancelAnimationFrame(raf);
+        loop();
+      }
+
+      function stop() {
+        clearInterval(timerId);
+        timerId = null;
+        timerStarted = false;
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+
+      function win() {
+        cprSolved = true;
+        stop();
+        closeCprGame();
+        if (CPR_SUCCESS_LINE) jumpToGlobalLine(CPR_SUCCESS_LINE);
+      }
+
+      function fail(msg) {
+        cprSolved = false;
+        stop();
+        closeCprGame();
+        if (CPR_FAIL_LINE) jumpToGlobalLine(CPR_FAIL_LINE);
+      }
+
+      function judgeByInterval(dt) {
+        const err = dt - IDEAL_DT;
+        const abs = Math.abs(err);
+
+        if (abs <= GOOD_TOL) {
+          beatsGood++;
+          $cprStat.textContent = `${beatsGood}/${GOAL_BEATS}`;
+          $cprHint.textContent = "Tốt! Nhịp đều — giữ thế này.";
+          return "good";
+        }
+
+        if (abs <= OK_TOL) {
+          $cprHint.textContent = err < 0 ? "Hơi nhanh… chậm lại chút." : "Hơi chậm… nhanh lên chút.";
+          return "ok";
+        }
+
+        strikes++;
+        $strikeVal.textContent = `${strikes}/${FAIL_STRIKES}`;
+        $cprHint.textContent = err < 0 ? "Lệch nhịp (quá nhanh)! Ổn định lại." : "Lệch nhịp (quá chậm)! Ổn định lại.";
+        WARN.playBad();
+        return "bad";
+      }
+
+      function tap() {
+        if (!cprActive) return;
+        WARN.unlock();
+
+        $heartBtn.classList.remove("pulse");
+        void $heartBtn.offsetWidth;
+        $heartBtn.classList.add("pulse");
+
+        spikeEnergy = Math.min(1, spikeEnergy + 0.95);
+
+        const now = performance.now();
+        if (!lastTapMs) {
+          lastTapMs = now;
+          startTimer();
+          $cprHint.textContent = "Giữ nhịp đều tay…";
+          return;
+        }
+
+        const dt = now - lastTapMs;
+        lastTapMs = now;
+
+        avgDt = avgDt * 0.85 + dt * 0.15;
+        const bpmNow = Math.round(60000 / Math.max(200, avgDt));
+        $bpmVal.textContent = String(bpmNow);
+
+        const verdict = judgeByInterval(dt);
+
+        if (verdict === "good") {
+          spikeEnergy = 1;
+          if (beatsGood >= GOAL_BEATS) win();
+        } else if (verdict === "bad") {
+          if (strikes >= FAIL_STRIKES) fail("Quá nhiều lần lệch nhịp — hồi sức thất bại.");
+        }
+      }
+
+      function loop() {
+        for (let i = 0; i < w - speed; i++) buffer[i] = buffer[Math.floor(i + speed)];
+        for (let i = w - Math.ceil(speed); i < w; i++) buffer[i] = (Math.random() - 0.5) * 0.6;
+
+        if (spikeEnergy > 0.001) {
+          const baseX = w - 70;
+          const shape = [
+            { dx: 0, dy: 0 },
+            { dx: 7, dy: 8 },
+            { dx: 14, dy: -58 },
+            { dx: 20, dy: 22 },
+            { dx: 32, dy: 0 },
+          ];
+          for (let k = 0; k < shape.length; k++) {
+            const x = baseX + shape[k].dx;
+            if (x >= 0 && x < w) buffer[x] += shape[k].dy * spikeEnergy;
+          }
+          spikeEnergy *= 0.84;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(0,255,170,.08)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        ctx.strokeStyle = "rgba(0,255,170,.16)";
+        ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+
+        ctx.strokeStyle = "rgba(0,255,170,.95)";
+        ctx.shadowColor = "rgba(0,255,170,.35)";
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const y = mid + buffer[x];
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+
+        raf = requestAnimationFrame(loop);
+      }
+
+      return { start, stop, tap };
+    })();
+
+    $heartBtn.addEventListener("click", (e) => { e.stopPropagation(); CPR.tap(); });
+    $cprWrap.addEventListener("click", (e) => e.stopPropagation());
+
+    const $quickCprBtn = document.getElementById("quickCprBtn");
+    $quickCprBtn.addEventListener("click", (e) => { e.stopPropagation(); openCprGame(); });
+
+    const $quickWinBtn = document.getElementById("quickWinBtn");
+    $quickWinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (cprActive) { try { CPR.stop(); } catch (err) { } closeCprGame(); }
+      cprSolved = true;
+      if (CPR_SUCCESS_LINE) jumpToGlobalLine(CPR_SUCCESS_LINE);
+    });
+
+    /* ==============================
+       ✅ MINI GAME: RACE
+       - Direct move (không trượt)
+       - Hitbox nhỏ
+       - THUA -> RACE_LOSE_DIALOG (bấm tiếp để chơi lại)
+       - THẮNG -> RACE_WIN_DIALOG (bấm tiếp để tiếp story)
+    ============================== */
+    const $raceWrap = document.getElementById("raceWrap");
+    const $raceArena = document.getElementById("raceArena");
+    const $raceRoad = document.getElementById("raceRoad");
+    const $raceMe = document.getElementById("raceMe");
+    const $raceTarget = document.getElementById("raceTarget");
+    const $raceTime = document.getElementById("raceTime");
+    const $raceHits = document.getElementById("raceHits");
+    const $raceHint = document.getElementById("raceHint");
+    const $raceToast = document.getElementById("raceToast");
+
+    const RACE_ASSETS = {
+      me: "img/oto-trang.png",
+      target: "img/oto-do.png",
+      obs: ["img/xe-1.png", "img/xe-2.png", "img/xe-3.png", "img/xe-4.png", "img/xe-5.png"]
+    };
+
+    let raceActive = false;
+
+    const Race = (() => {
+      // ✅ bắn sau 8s đúng như UI
+      const SHOOT_AFTER = 0;//0 giây
+      const NEED_HITS = 5;
+
+      const laneCount = 5;
+      let lanes = [];
+      const keys = { left: false, right: false };
+
+      const MOVE = { speed: 520 };
+
+      const HIT = {
+        w: 0.55,
+        h: 0.85,
+      };
+
+      const SPAWN_PROB = 0.025;
+      const MAX_OBS = 6;
+      const OBS_VY_MIN = 160;
+      const OBS_VY_RAND = 120;
+
+      let raf = null;
+      let lastT = 0;
+      let startT = 0;
+
+      let canShoot = false;
+      let shootTimer = null;
+      let hits = 0;
+
+      const me = { x: 0, y: 0, w: 64, h: 64 };
+      const target = { x: 0, y: 18, w: 64, h: 64, vx: 120 };
+
+      let obstacles = [];
+      let bullets = [];
+
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function rectsOverlap(a, b) {
+        return !(a.x + a.w < b.x || a.x > b.x + b.w || a.y + a.h < b.y || a.y > b.y + b.h);
+      }
+
+      function hitbox(o, wScale = HIT.w, hScale = HIT.h) {
+        const hw = o.w * wScale;
+        const hh = o.h * hScale;
+        return {
+          x: o.x + (o.w - hw) / 2,
+          y: o.y + (o.h - hh) / 2,
+          w: hw,
+          h: hh
+        };
+      }
+
+      function arenaRect() {
+        const r = $raceArena.getBoundingClientRect();
+        return { w: r.width, h: r.height };
+      }
+
+      function updateLanes() {
+        const { w } = arenaRect();
+        const roadLeft = Math.floor(w * 0.12);
+        const roadRight = Math.floor(w * 0.88);
+        const roadW = roadRight - roadLeft;
+        const step = roadW / laneCount;
+
+        lanes = [];
+        for (let i = 0; i < laneCount; i++) lanes.push(roadLeft + step * (i + 0.5));
+        return { roadLeft, roadRight };
+      }
+
+      function setSprite(el, src) { el.src = src; }
+      function placeSprite(el, obj) {
+        el.style.left = obj.x + "px";
+        el.style.top = obj.y + "px";
+        el.style.width = obj.w + "px";
+        el.style.height = obj.h + "px";
+      }
+
+      function spawnObstacle() {
+        const { roadLeft, roadRight } = updateLanes();
+        const laneIdx = Math.floor(Math.random() * laneCount);
+        const cx = lanes[laneIdx];
+
+        const size = 56 + Math.random() * 18;
+        const x = clamp(cx - size / 2, roadLeft, roadRight - size);
+        const y = -size - 10;
+
+        const img = document.createElement("img");
+        img.className = "sprite";
+        img.alt = "obstacle";
+        img.src = RACE_ASSETS.obs[Math.floor(Math.random() * RACE_ASSETS.obs.length)];
+        $raceArena.appendChild(img);
+
+        obstacles.push({
+          x, y, w: size, h: size,
+          vy: OBS_VY_MIN + Math.random() * OBS_VY_RAND,
+          el: img
+        });
+      }
+
+      function shoot() {
+        if (!canShoot) return;
+        bullets.push({
+          x: me.x + me.w / 2 - 5,
+          y: me.y - 10,
+          w: 10, h: 18,
+          vy: 860,
+          el: (() => {
+            const d = document.createElement("div");
+            d.className = "bullet";
+            $raceArena.appendChild(d);
+            return d;
+          })()
+        });
+      }
+
+      function clearAllEntities() {
+        for (const o of obstacles) { try { o.el.remove(); } catch (e) { } }
+        for (const b of bullets) { try { b.el.remove(); } catch (e) { } }
+        obstacles = [];
+        bullets = [];
+      }
+
+      function toast(msg) {
+        $raceToast.textContent = msg;
+        $raceToast.classList.add("show");
+      }
+      function hideToast() { $raceToast.classList.remove("show"); }
+
+      function startShootingSchedule() {
+        canShoot = false;
+        if (shootTimer) clearInterval(shootTimer);
+        shootTimer = null;
+
+        setTimeout(() => { if (raceActive) canShoot = true; }, SHOOT_AFTER);
+
+        shootTimer = setInterval(() => {
+          if (!raceActive) return;
+          if (!canShoot) return;
+          shoot();
+        }, 220);
+      }
+
+      function stopShootingSchedule() {
+        if (shootTimer) clearInterval(shootTimer);
+        shootTimer = null;
+        canShoot = false;
+      }
+
+      function reset() {
+        hits = 0;
+        $raceHits.textContent = `${hits}/${NEED_HITS}`;
+        $raceTime.textContent = "0.0s";
+        $raceHint.textContent = "Hãy cứu anh ấy bằng tất cả khả năng của bạn.";
+        hideToast();
+
+        clearAllEntities();
+
+        const { w, h } = arenaRect();
+        const { roadLeft, roadRight } = updateLanes();
+
+        me.w = 68; me.h = 68;
+        target.w = 68; target.h = 68;
+
+        me.x = (w - me.w) / 2;
+        me.y = h - me.h - 18;
+
+        target.x = (w - target.w) / 2;
+        target.y = 14;
+        target.vx = 120;
+
+        setSprite($raceMe, RACE_ASSETS.me);
+        setSprite($raceTarget, RACE_ASSETS.target);
+
+        placeSprite($raceMe, me);
+        placeSprite($raceTarget, target);
+
+        for (let i = 0; i < 2; i++) spawnObstacle();
+      }
+
+      // ✅ THẮNG: nhảy tới đoạn thoại thắng
+      function win() {
+        stop();
+        closeRaceGame();
+        if (RACE_WIN_DIALOG_LINE) jumpToGlobalLine(RACE_WIN_DIALOG_LINE);
+      }
+
+      // ✅ THUA: nhảy tới đoạn thoại thua (buttonOnly)
+      function lose() {
+        stop();
+        closeRaceGame();
+        if (RACE_LOSE_DIALOG_LINE) jumpToGlobalLine(RACE_LOSE_DIALOG_LINE);
+      }
+
+      function loop(now) {
+        if (!raceActive) return;
+
+        const dt = Math.min(0.033, (now - lastT) / 1000);
+        lastT = now;
+
+        const elapsed = now - startT;
+        $raceTime.textContent = (elapsed / 1000).toFixed(1) + "s";
+
+        const roadY = (elapsed * 0.22) % 44;
+        $raceRoad.style.transform = `translateY(${roadY}px)`;
+
+        const { w, h } = arenaRect();
+        const { roadLeft, roadRight } = updateLanes();
+
+        // ✅ direct move
+        const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        me.x += dir * MOVE.speed * dt;
+        me.x = clamp(me.x, roadLeft, roadRight - me.w);
+
+        // target ngang
+        target.x += target.vx * dt;
+        if (target.x <= roadLeft) { target.x = roadLeft; target.vx = Math.abs(target.vx); }
+        if (target.x >= roadRight - target.w) { target.x = roadRight - target.w; target.vx = -Math.abs(target.vx); }
+
+        // spawn
+        if (obstacles.length < MAX_OBS && Math.random() < SPAWN_PROB) spawnObstacle();
+
+        // obstacles update + collision
+        for (const o of obstacles) {
+          o.y += o.vy * dt;
+
+          if (rectsOverlap(hitbox(me), hitbox(o))) {
+            toast("VA CHẠM! THUA ❌");
+            lose();
+            return;
+          }
+
+          o.el.style.left = o.x + "px";
+          o.el.style.top = o.y + "px";
+          o.el.style.width = o.w + "px";
+          o.el.style.height = o.h + "px";
+        }
+
+        obstacles = obstacles.filter(o => {
+          if (o.y > h + 90) {
+            try { o.el.remove(); } catch (e) { }
+            return false;
+          }
+          return true;
+        });
+
+        // bullets update + hit target
+        for (const b of bullets) {
+          b.y -= b.vy * dt;
+          b.el.style.left = b.x + "px";
+          b.el.style.top = b.y + "px";
+
+          if (rectsOverlap({ x: b.x, y: b.y, w: b.w, h: b.h }, hitbox(target, 0.65, 0.9))) {
+            hits++;
+            $raceHits.textContent = `${hits}/${NEED_HITS}`;
+            try { b.el.remove(); } catch (e) { }
+            b.__dead = true;
+
+            target.vx += (Math.random() < 0.5 ? -1 : 1) * 40;
+
+            if (hits >= NEED_HITS) {
+              toast("ĐỦ 5 PHÁT! THẮNG ✅");
+              win();
+              return;
+            }
+          }
+        }
+
+        bullets = bullets.filter(b => {
+          if (b.__dead || b.y < -40) {
+            try { b.el.remove(); } catch (e) { }
+            return false;
+          }
+          return true;
+        });
+
+        placeSprite($raceMe, me);
+        placeSprite($raceTarget, target);
+
+        raf = requestAnimationFrame(loop);
+      }
+
+      function start() {
+        reset();
+        startT = performance.now();
+        lastT = startT;
+        startShootingSchedule();
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(loop);
+      }
+
+      function stop() {
+        stopShootingSchedule();
+        cancelAnimationFrame(raf);
+        raf = null;
+        clearAllEntities();
+      }
+
+      function onKeyDown(e) {
+        if (!raceActive) return;
+        if (e.code === "ArrowLeft") { keys.left = true; e.preventDefault(); }
+        if (e.code === "ArrowRight") { keys.right = true; e.preventDefault(); }
+      }
+      function onKeyUp(e) {
+        if (e.code === "ArrowLeft") keys.left = false;
+        if (e.code === "ArrowRight") keys.right = false;
+      }
+
+      function bindKeys() {
+        window.addEventListener("keydown", onKeyDown, { passive: false });
+        window.addEventListener("keyup", onKeyUp);
+      }
+      function unbindKeys() {
+        window.removeEventListener("keydown", onKeyDown);
+        window.removeEventListener("keyup", onKeyUp);
+        keys.left = false; keys.right = false;
+      }
+
+      return { start, stop, bindKeys, unbindKeys };
+    })();
+
+    // ✅ openRaceGame(replay): nếu replay=true thì gọi từ đoạn thua để chơi lại ngay
+    function openRaceGame(replay = false) {
+      if (raceActive) return;
+      raceActive = true;
+
+      const btn = document.getElementById("dNext");
+      if (btn) { btn.disabled = true; btn.style.opacity = "0.6"; }
+
+      $raceWrap.classList.remove("hidden");
+      $raceWrap.setAttribute("aria-hidden", "false");
+
+      Race.bindKeys();
+      Race.start();
+    }
+
+    function closeRaceGame() {
+      $raceWrap.classList.add("hidden");
+      $raceWrap.setAttribute("aria-hidden", "true");
+      Race.unbindKeys();
+      raceActive = false;
+
+      const btn = document.getElementById("dNext");
+      if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
+    }
+
+    $raceWrap.addEventListener("click", (e) => e.stopPropagation());
+
+    const $quickRaceBtn = document.getElementById("quickRaceBtn");
+    $quickRaceBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openRaceGame();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (raceActive && e.code === "Escape") {
+        e.preventDefault();
+        try { Race.stop(); } catch (err) { }
+        closeRaceGame();
+      }
+    });
+  </script>
+</body>
+
+</html>
